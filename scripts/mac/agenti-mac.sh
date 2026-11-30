@@ -18,6 +18,12 @@ export TZ=Europe/Lisbon
 # quelli dei node figli) si chiude se va sotto 1 KB/s per 60 s: l'errore segue la strada
 # normale ("pubblico al giro dopo") e il giro finisce.
 export GIT_HTTP_LOW_SPEED_LIMIT=1000 GIT_HTTP_LOW_SPEED_TIME=60
+# 30/11 (Claudio): in più ogni operazione git di rete (fetch, pull, push, clone) ha un tetto
+# fisso, anche quando la connessione resta aperta senza trasferire nulla: dopo GIT_TIMEOUT
+# secondi (60, clone 300) si chiude e vale come errore. macOS non ha `timeout`: si usa alarm di perl.
+GIT_TIMEOUT="${GIT_TIMEOUT:-60}"
+gt() { local s="$1"; shift; perl -e 'alarm shift; exec @ARGV or exit 127' "$s" git "$@"; }
+g() { gt "$GIT_TIMEOUT" "$@"; }
 case "$JOB" in damiano|cold) ;; *) echo "uso: $0 damiano|cold [--dry]"; exit 2;; esac
 DIR="$BASE/$JOB"; PIDF="$BASE/$JOB.pid"; mkdir -p "$DIR"
 log() { echo "$(date '+%F %H:%M') $JOB: $*"; }
@@ -29,8 +35,8 @@ echo $$ > "$PIDF"; trap 'rm -f "$PIDF"' EXIT
 pubblica() {
   local dest="$1" n="${2:-3}" t
   for t in $(seq 1 "$n"); do
-    git -C "$dest" pull --rebase --autostash -q origin main && git -C "$dest" push -q origin HEAD:main && return 0
-    git -C "$dest" rebase --abort 2>/dev/null
+    g -C "$dest" pull --rebase --autostash -q origin main && g -C "$dest" push -q origin HEAD:main && return 0
+    git -C "$dest" rebase --abort 2>/dev/null  # rimette anche l'autostash di un pull interrotto
     [ "$t" -lt "$n" ] && /bin/sleep $((t*5))
   done
   return 1
@@ -38,14 +44,16 @@ pubblica() {
 
 prepara() {
   local url="https://github.com/noprobagency/$1.git" dest="$DIR/$2"
-  [ -d "$dest/.git" ] || git clone -q --depth 1 --branch main "$url" "$dest" || return 1
+  [ -d "$dest/.git" ] || gt 300 clone -q --depth 1 --branch main "$url" "$dest" || return 1
+  # Lock lasciati da un git interrotto (timeout, giro fermato): via se più vecchi di 5 minuti.
+  find "$dest/.git" -maxdepth 1 -name '*.lock' -mmin +5 -delete 2>/dev/null
   # Stato lasciato non salvato da un giro interrotto: si salva, mai buttato da un reset.
   local p paths=(); for p in state data; do [ -e "$dest/$p" ] && paths+=("$p"); done
   if [ "${#paths[@]}" -gt 0 ] && [ -n "$(git -C "$dest" status --porcelain -- "${paths[@]}" 2>/dev/null)" ]; then
     git -C "$dest" add -A -- "${paths[@]}"
     git -C "$dest" commit -q -m "chore(state): recupero stato non salvato $(date -u '+%F %H:%M')" && log "$2: stato non salvato recuperato"
   fi
-  if ! git -C "$dest" fetch -q --depth 1 origin main; then
+  if ! g -C "$dest" fetch -q --depth 1 origin main; then
     log "$2: fetch non riuscito, giro con la copia locale"; return 0
   fi
   # Revisione 15/11: mai reset --hard sopra commit locali (una push non riuscita).
@@ -54,7 +62,7 @@ prepara() {
     if ! pubblica "$dest"; then
       log "$2: commit locali non spinti dopo 3 tentativi, giro con la copia locale, pubblico al giro dopo"; return 0
     fi
-    git -C "$dest" fetch -q --depth 1 origin main || return 0
+    g -C "$dest" fetch -q --depth 1 origin main || return 0
   fi
   git -C "$dest" reset -q --hard origin/main
 }
