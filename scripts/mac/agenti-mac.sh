@@ -13,6 +13,11 @@ JOB="${1:-}"; DRY_ARG="${2:-}"
 BASE="$HOME/Library/Application Support/noprob-agenti"
 export PATH="/opt/homebrew/opt/node@20/bin:/opt/homebrew/bin:$HOME/.local/bin:/usr/bin:/bin"
 export TZ=Europe/Lisbon
+# 30/11: una git push rimasta appesa 2h24 dopo un "Connection reset by peer" ha tenuto vivo il
+# job e launchd ha saltato i giri delle 9:20 e 10:20. Ogni trasferimento HTTPS di git (anche
+# quelli dei node figli) si chiude se va sotto 1 KB/s per 60 s: l'errore segue la strada
+# normale ("pubblico al giro dopo") e il giro finisce.
+export GIT_HTTP_LOW_SPEED_LIMIT=1000 GIT_HTTP_LOW_SPEED_TIME=60
 case "$JOB" in damiano|cold) ;; *) echo "uso: $0 damiano|cold [--dry]"; exit 2;; esac
 DIR="$BASE/$JOB"; PIDF="$BASE/$JOB.pid"; mkdir -p "$DIR"
 log() { echo "$(date '+%F %H:%M') $JOB: $*"; }

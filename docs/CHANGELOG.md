@@ -4,6 +4,10 @@ Newest first. Rules live in [AGENT.md](../AGENT.md), the current architecture in
 [ARCHITECTURE.md](ARCHITECTURE.md). Every entry here is history: do not update
 old entries, add a new one on top.
 
+### Changelog v1.235.0 (30 Nov 2026)
+
+- Mac runner: git transfers abort when under 1 KB/s for 60 s (`GIT_HTTP_LOW_SPEED_LIMIT`/`TIME` in `scripts/mac/agenti-mac.sh`, inherited by the node scripts). On 30/11 a push hung 2h24 after a connection reset, kept the cold job alive and launchd skipped the 9:20 and 10:20 send runs.
+
 ### Changelog v1.234.0 (28 Nov 2026)
 
 - SEO internal links: 5 high-impression articles (Shopify Plus migration, migration cost, choosing an agency, SEO checklist, PrestaShop) now link the home page or `/about` with descriptive "Shopify experts" anchors (Italian: "esperti Shopify" to `/it` and `/it/chi-siamo`). Before, only 1 or 2 articles linked those pages.
