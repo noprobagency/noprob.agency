@@ -26,6 +26,7 @@
 // Usage: node scripts/cold-email-gjb.mjs [--dry]
 
 import { execFileSync } from 'node:child_process'
+import { GIT_TIMEOUT_MS, pushWithRetry } from '../lib/cold/git-sync.mjs'
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { fetchPlatform, pool } from '../lib/cold/fetch-platform.mjs'
@@ -115,7 +116,7 @@ const crmPath = process.env.COLD_CRM_PATH || (existsSync(DIRECT.config) && JSON.
 const crmDamiano = `${crmPath}/state/damiano`
 if (!cloud && existsSync(`${crmDamiano}/coda.json`)) {
   try {
-    execFileSync('git', ['-C', crmPath, 'pull', '--rebase', '--autostash', '-q'], { stdio: 'inherit' })
+    execFileSync('git', ['-C', crmPath, 'pull', '--rebase', '--autostash', '-q'], { stdio: 'inherit', timeout: GIT_TIMEOUT_MS })
   } catch (err) {
     console.error(`CRM pull failed, Damiano queue as last pulled: ${err.message.split('\n')[0]}`)
   }
@@ -175,11 +176,10 @@ if (!cloud && existsSync(damiano.queue)) {
     writeFileSync(damiano.used, JSON.stringify(used, null, 2))
     if (damiano.used !== DAMIANO.used && (feed.hello || feed.direct)) {
       try {
-        const git = (...a) => execFileSync('git', ['-C', crmPath, ...a], { stdio: 'inherit' })
+        const git = (...a) => execFileSync('git', ['-C', crmPath, ...a], { stdio: 'inherit', timeout: GIT_TIMEOUT_MS })
         git('add', 'state/damiano/usati.json')
         git('-c', 'user.name=noprobagency', '-c', 'user.email=hello@noprob.agency', 'commit', '-qm', `Dante: usati Damiano ${today}`)
-        git('pull', '--rebase', '-q')
-        git('push', '-q')
+        pushWithRetry(crmPath)
       } catch (err) {
         console.error(`usati.json not pushed: ${err.message.split('\n')[0]}`)
       }
