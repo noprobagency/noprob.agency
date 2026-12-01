@@ -4,6 +4,10 @@ Newest first. Rules live in [AGENT.md](../AGENT.md), the current architecture in
 [ARCHITECTURE.md](ARCHITECTURE.md). Every entry here is history: do not update
 old entries, add a new one on top.
 
+### Changelog v1.237.0 (1 Dec 2026)
+
+- Cold outreach, Mac runner: the git calls of the node scripts (CRM export, registry, opt-out sync, Damiano's used leads, US batch save) have a 60 s cap, and their pushes go through `lib/cold/git-sync.mjs`: up to 3 tries of pull --rebase and push, a half rebase aborted between tries, never an error of the run; what is not pushed stays committed and agenti-mac.sh publishes it on the next run. On 1/12 a "Connection reset by peer" on the CRM push stopped the morning review.
+
 ### Changelog v1.236.0 (30 Nov 2026)
 
 - Mac runner: every network git operation in `agenti-mac.sh` (fetch, pull, push) has a hard 60 s cap (clone 300 s) through perl's alarm, on top of the low-speed limit of v1.235.0; a timed-out operation counts as an error and the state is published on the next run. Git lock files older than 5 minutes, left by an interrupted git, are removed before the run. On 30/11 a push hung for 2h24 and the 11:20 run stopped halfway; its 5 sends were already in the state and were saved by hand.

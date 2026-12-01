@@ -11,6 +11,7 @@
 // Output: <crm>/data/registry.json. Prints aggregate numbers only.
 
 import { execFileSync } from 'node:child_process'
+import { GIT_TIMEOUT_MS, pushWithRetry } from '../lib/cold/git-sync.mjs'
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { addWorkingDays, stepsOf } from '../lib/cold-email/sequence.mjs'
@@ -205,11 +206,10 @@ console.log('by status ', JSON.stringify(out.counts.byStatus))
 console.log('by source ', JSON.stringify(out.counts.bySource))
 
 if (args.includes('--push')) {
-  const git = (...a) => execFileSync('git', ['-C', repo, '-c', 'user.name=noprobagency', '-c', 'user.email=hello@noprob.agency', ...a], { encoding: 'utf8' })
+  const git = (...a) => execFileSync('git', ['-C', repo, '-c', 'user.name=noprobagency', '-c', 'user.email=hello@noprob.agency', ...a], { encoding: 'utf8', timeout: GIT_TIMEOUT_MS })
   git('add', 'data/registry.json', 'data/storia.json', 'manager')
   if (git('status', '--porcelain', 'data/registry.json', 'data/storia.json', 'manager').trim()) {
     git('commit', '-q', '-m', `chore(crm): registry update ${today}`)
-    git('push', '-q')
-    console.log('pushed')
+    console.log(pushWithRetry(repo) ? 'pushed' : 'not pushed, next run')
   } else console.log('registry unchanged')
 }

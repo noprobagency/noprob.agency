@@ -7,6 +7,7 @@
 // Usage: node scripts/cold-email-crm.mjs <path to crm-noprobagency checkout> [--push]
 
 import { execFileSync } from 'node:child_process'
+import { GIT_TIMEOUT_MS, pushWithRetry } from '../lib/cold/git-sync.mjs'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { addWorkingDays, stepsOf } from '../lib/cold-email/sequence.mjs'
@@ -53,13 +54,12 @@ writeFileSync(join(repo, 'data/leads.json'), JSON.stringify({ updatedAt: new Dat
 console.log(`${out.length} leads -> ${join(repo, 'data/leads.json')}`)
 
 if (args.includes('--push')) {
-  const git = (...a) => execFileSync('git', ['-C', repo, ...a], { encoding: 'utf8' })
+  const git = (...a) => execFileSync('git', ['-C', repo, ...a], { encoding: 'utf8', timeout: GIT_TIMEOUT_MS })
   git('add', 'data/leads.json')
   if (git('status', '--porcelain').trim()) {
     git('commit', '-m', `chore(crm): cold email update ${today}`)
     // Other writers push to the same repo (Claudio's registry, the cloud state commits).
-    git('pull', '--rebase', '--autostash', '-q')
-    git('push', '-q')
-    console.log('pushed')
+    // 3 tries, 60 s each; still failing, the commit is published at the end of the run.
+    console.log(pushWithRetry(repo) ? 'pushed' : 'not pushed, next run')
   } else console.log('no changes')
 }
