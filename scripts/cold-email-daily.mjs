@@ -33,6 +33,7 @@ import { importUsRows, lotDone, mtimeOf, outOfTarget, readImported, readLot, rel
 import { pool } from '../lib/cold/fetch-platform.mjs'
 import { gojiberryDomains, gojiberryOn, gojiberryQueuedToday, gojiberryRemaining, loadGojiberryDomains, saveGojiberryDomains } from '../lib/cold-email/gojiberry.mjs'
 import { domainOf, excludeDomains } from '../lib/cold-email/leads.mjs'
+import { readInbound } from '../lib/cold-email/inbound.mjs'
 import { applyOutcome, isWatched } from '../lib/cold-email/replies.mjs'
 import { appendSuppressed, applySuppressed, readSuppressed, refusals } from '../lib/cold-email/suppression.mjs'
 import { publishTaken, takenBody } from '../lib/cold-email/taken.mjs'
@@ -75,7 +76,7 @@ const db = JSON.parse(readFileSync(LEADS, 'utf8'))
 const save = () => {
   if (!dry) writeFileSync(LEADS, JSON.stringify({ ...db, updatedAt: new Date().toISOString() }, null, 2))
 }
-const stats = { shopify: 0, v3: 0, itcat: 0, control: 0, deferred: 0, replies: 0, optouts: 0, bounces: 0, excluded: { reply: 0, optout: 0 }, sent: { e1: 0, e2: 0, e3: 0, e4: 0, e5: 0 }, skipped: 0, recent: 0 }
+const stats = { shopify: 0, v3: 0, itcat: 0, control: 0, deferred: 0, replies: 0, optouts: 0, bounces: 0, inbound: 0, excluded: { reply: 0, optout: 0 }, sent: { e1: 0, e2: 0, e3: 0, e4: 0, e5: 0 }, skipped: 0, recent: 0 }
 
 // Mailboxes: antonio@ always, plus config.mailboxes (e.g. hello@ with its own Keychain token).
 // Every lead keeps the mailbox of its first email (sequence.mailbox, antonio@ when unset):
@@ -120,6 +121,23 @@ for (const lead of db.leads) {
   else stats.bounces++
   if (done.excluded && done.outcome !== 'bounce') stats.excluded[done.outcome]++
 }
+// 1b. Replies sent as a new email, outside the sequence thread, matched by sender address.
+// Reading them never stops the run.
+for (const m of MAILBOXES) {
+  if (!m.api) continue
+  try {
+    for (const { lead, outcome } of await readInbound(m.api, db.leads)) {
+      const done = applyOutcome(db.leads, lead, outcome, today)
+      if (!done) continue
+      if (done.outcome === 'reply') stats.replies++
+      else stats.optouts++
+      stats.inbound++
+      if (done.excluded) stats.excluded[done.outcome]++
+    }
+  } catch (err) {
+    console.error(`${m.email}: posta in arrivo non letta: ${err.message.split('\n')[0]}`)
+  }
+}
 save()
 
 // 2. Gojiberry domains, read only (until config.gojiberryUntil). A Gojiberry error never stops this run.
@@ -142,6 +160,7 @@ if (!dry) appendSuppressed(refusals(db.leads), 'no / opt-out')
 save()
 
 let note = ''
+if (stats.inbound) note += ` · arrivate fuori dal thread ${stats.inbound}`
 if (stats.excluded.reply || stats.excluded.optout) note += ` · da esclusi non-B2C: risposte ${stats.excluded.reply}, no ${stats.excluded.optout}`
 // 2b. US batches finished by Ada's finding script go into leads.json (this run owns it).
 // Mac only: the sites are checked live, and datacenter addresses are often blocked.

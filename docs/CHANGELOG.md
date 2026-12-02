@@ -4,6 +4,11 @@ Newest first. Rules live in [AGENT.md](../AGENT.md), the current architecture in
 [ARCHITECTURE.md](ARCHITECTURE.md). Every entry here is history: do not update
 old entries, add a new one on top.
 
+### Changelog v1.245.0 (2 Dec 2026)
+
+- Cold outreach: the daily run also reads the mail of the last 7 days outside the sequence threads and matches it by sender address to every lead we wrote to (`lib/cold-email/inbound.mjs`). A no goes to suppressed.txt, a real reply moves the lead to `warm`. Newsletters, automatic replies and antispam robots say nothing. Read only, no change to sends.
+- Cold outreach: a no written only in the subject is read, after taking out our own subject and the spam tags. Opt-out detection also reads "going to pass", "I'll pass on this", "pass for now" (not "I'll pass this along") and curly apostrophes. On 2/12 a US lead said "Going to pass for now" in the subject of a new email and the run would have missed it. Over the last 60 days it was the only one.
+
 ### Changelog v1.244.0 (2 Dec 2026)
 
 - Cold outreach, D-109, two filter defects found with Dante's valdibella.com: WooCommerce "read more" links of products that cannot be bought (and plugin file names) counted as add to cart, and the store API counted products out of stock. Now only real buttons count, and the API only products purchasable, in stock and priced. A shop that takes orders by email or has suspended online sales is out.
