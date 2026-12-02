@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { b2cVerdict, CART_PAGE, emailOnSite, productOffer, shopLink } from './store-check.mjs'
+import { b2cVerdict, CART_PAGE, emailOnSite, isChallenge, productOffer, shopLink } from './store-check.mjs'
 
 const policy = '<footer><a href="/spedizioni-e-resi">Spedizioni e resi</a></footer>'
 const shop = `<a href="/carrello/">Carrello</a>
@@ -132,5 +132,28 @@ describe('second pass for carts drawn in script', () => {
     expect(CART_PAGE.test('<h1>Carrello</h1><p>Il tuo carrello è vuoto.</p>')).toBe(true)
     expect(CART_PAGE.test('<p>Your cart is currently empty.</p>')).toBe(true)
     expect(CART_PAGE.test('<h1>Benvenuti nella nostra azienda</h1>')).toBe(false)
+  })
+})
+
+describe('b2cVerdict, shops where nothing can be bought (Dante, valdibella.com)', () => {
+  const readMore = (id: number) => `<span class="woocommerce-Price-amount">12,00 €</span><a href="/prodotto/x/" aria-describedby="woocommerce_loop_add_to_cart_link_describedby_${id}" class="button product_type_simple" data-product_id="${id}">Leggi tutto</a>`
+  it('does not count WooCommerce "read more" links as add to cart', () => {
+    expect(b2cVerdict(`${readMore(1)}${readMore(2)}${readMore(3)}${policy}`)).toBe('no add to cart')
+  })
+  it('does not count a plugin file name as add to cart', () => {
+    const css = '<link rel="stylesheet" href="/wp-content/plugins/hide-price-add-to-cart-button/front.css">'
+    expect(b2cVerdict(`${css}<span class="price">€ 10,00</span>${policy}`)).toBe('no add to cart')
+  })
+  it('drops a shop that takes orders by email or has suspended online sales', () => {
+    expect(b2cVerdict(`${shop}${policy}<p>Per effettuare un ordine, scrivi a info@x.it</p>`)).toBe('B2B: vendita online ferma')
+    expect(b2cVerdict(`${shop}${policy}<p>Vendita online momentaneamente sospesa</p>`)).toBe('B2B: vendita online ferma')
+  })
+})
+
+describe('isChallenge', () => {
+  it('knows a captcha page from a store', () => {
+    expect(isChallenge('<html><head> <title>CrowdSec Captcha</title></head></html>')).toBe(true)
+    expect(isChallenge('<title>Just a moment...</title>')).toBe(true)
+    expect(isChallenge(`<title>Gigolè Store - Abbigliamento</title>${shop}`)).toBe(false)
   })
 })

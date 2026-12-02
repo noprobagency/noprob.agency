@@ -4,6 +4,12 @@ Newest first. Rules live in [AGENT.md](../AGENT.md), the current architecture in
 [ARCHITECTURE.md](ARCHITECTURE.md). Every entry here is history: do not update
 old entries, add a new one on top.
 
+### Changelog v1.241.0 (2 Dec 2026)
+
+- Cold outreach, D-109, two filter defects found with Dante's valdibella.com: WooCommerce "read more" links of products that cannot be bought (and plugin file names) counted as add to cart, and the store API counted products out of stock. Now only real buttons count, and the API only products purchasable, in stock and priced. A shop that takes orders by email or has suspended online sales is out.
+- A captcha or bot-check page counts as "site unreachable", not as a shop without a cart. With one B2B word the store API can prove a real shop.
+- `scripts/requalify-b2c.mjs --recheck`: checks the queue again without dropping a lead only because its site does not answer today.
+
 ### Changelog v1.240.0 (2 Dec 2026)
 
 - Cold outreach, D-109: a construction or remodeling company is out by its homepage title too (construction, costruzioni, impresa edile, remodeling); found in the second pass, where a builder's merch shop showed a priced product and a cart.
