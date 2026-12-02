@@ -4,6 +4,12 @@ Newest first. Rules live in [AGENT.md](../AGENT.md), the current architecture in
 [ARCHITECTURE.md](ARCHITECTURE.md). Every entry here is history: do not update
 old entries, add a new one on top.
 
+### Changelog v1.238.0 (2 Dec 2026)
+
+- Cold outreach, D-109: a lead is valid only if the site is a B2C store selling to consumers with a real cart. New `b2cCheck` in `lib/cold/store-check.mjs` (plain fetch, free): add to cart, a public price, a cart and a consumer shipping or returns policy on the home or on one shop or product page; out with any B2B-only signal (VAT holders or professionals only, prices behind a login, reseller area, B2B portal, trade account), with two B2B words, or with one on a weak shop; out too when the homepage title says manufacturer, supplier, wholesale, distributor, custom embroidery, apparel, patches or flags, uniforms or shop tools (tested on Ada's 9 US cases: all out), or supplies the industry; SaaS, agencies and services for ecommerce are out too (demo, plans and pricing, "per il tuo e-commerce", web agency, consulting, integrations; agency, software or consulting in the title). Dante's Italian cases with a domain: all out but one, a real outdoor store. Signals are read in the markup without scripts and styles; a store whose theme draws products in script passes when its own public API (WooCommerce Store API or Shopify products.json, free) sells products with a price. When unsure, out.
+- Damiano: every store passes the B2C check before any paid call (store check v3, cached stores checked again); failures are dropped as `not-b2c` with the reason.
+- `scripts/requalify-b2c.mjs`: requalifies the live queue. Leads still to be written to that fail go to review as `non-B2C: <reason>` with the sequence stopped; warm leads are not touched. A company email on another domain than the store is out too (`emailOnSite`: same domain, a subdomain, the same name on another extension, or the brand plus a group or shop word). A US batch refresh no longer puts them back.
+
 ### Changelog v1.237.0 (1 Dec 2026)
 
 - Cold outreach, Mac runner: the git calls of the node scripts (CRM export, registry, opt-out sync, Damiano's used leads, US batch save) have a 60 s cap, and their pushes go through `lib/cold/git-sync.mjs`: up to 3 tries of pull --rebase and push, a half rebase aborted between tries, never an error of the run; what is not pushed stays committed and agenti-mac.sh publishes it on the next run. On 1/12 a "Connection reset by peer" on the CRM push stopped the morning review.
