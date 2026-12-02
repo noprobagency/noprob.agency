@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { b2cVerdict, CART_PAGE, emailOnSite, productOffer, shopLink } from './store-check.mjs'
+import { b2cVerdict, buyButtons, CART_PAGE, emailOnSite, isChallenge, productOffer, shopLink } from './store-check.mjs'
 
 const policy = '<footer><a href="/spedizioni-e-resi">Spedizioni e resi</a></footer>'
 const shop = `<a href="/carrello/">Carrello</a>
@@ -127,10 +127,47 @@ describe('second pass for carts drawn in script', () => {
   it('ignores JSON-LD without a priced product', () => {
     expect(productOffer('<script type="application/ld+json">{"@type":"Organization","name":"X"}</script>')).toBeNull()
     expect(productOffer('<script type="application/ld+json">{"@type":"Product","offers":{"price":"0"}}</script>')).toBeNull()
+    expect(productOffer('<script type="application/ld+json">{"@type":"Product","offers":{"price":"12","availability":"https://schema.org/OutOfStock"}}</script>')).toBeNull()
   })
   it('knows a cart page from a soft 404', () => {
     expect(CART_PAGE.test('<h1>Carrello</h1><p>Il tuo carrello è vuoto.</p>')).toBe(true)
     expect(CART_PAGE.test('<p>Your cart is currently empty.</p>')).toBe(true)
     expect(CART_PAGE.test('<h1>Benvenuti nella nostra azienda</h1>')).toBe(false)
+  })
+})
+
+describe('b2cVerdict, shops where nothing can be bought (Dante, valdibella.com)', () => {
+  const readMore = (id: number) => `<span class="woocommerce-Price-amount">12,00 €</span><a href="/prodotto/x/" aria-describedby="woocommerce_loop_add_to_cart_link_describedby_${id}" class="button product_type_simple" data-product_id="${id}">Leggi tutto</a>`
+  it('does not count WooCommerce "read more" links as add to cart', () => {
+    expect(b2cVerdict(`${readMore(1)}${readMore(2)}${readMore(3)}${policy}`)).toBe('no add to cart')
+  })
+  it('does not count a plugin file name as add to cart', () => {
+    const css = '<link rel="stylesheet" href="/wp-content/plugins/hide-price-add-to-cart-button/front.css">'
+    expect(b2cVerdict(`${css}<span class="price">€ 10,00</span>${policy}`)).toBe('no add to cart')
+  })
+  it('drops a shop that takes orders by email or has suspended online sales', () => {
+    expect(b2cVerdict(`${shop}${policy}<p>Per effettuare un ordine, scrivi a info@x.it</p>`)).toBe('B2B: vendita online ferma')
+    expect(b2cVerdict(`${shop}${policy}<p>Vendita online momentaneamente sospesa</p>`)).toBe('B2B: vendita online ferma')
+  })
+})
+
+describe('isChallenge', () => {
+  it('knows a captcha page from a store', () => {
+    expect(isChallenge('<html><head> <title>CrowdSec Captcha</title></head></html>')).toBe(true)
+    expect(isChallenge('<title>Just a moment...</title>')).toBe(true)
+    expect(isChallenge(`<title>Gigolè Store - Abbigliamento</title>${shop}`)).toBe(false)
+  })
+})
+
+describe('buyButtons', () => {
+  it('counts what buys', () => {
+    expect(buyButtons('<a href="/shop/?add-to-cart=12" class="button">Scegli</a><button name="add" type="submit">Add to bag</button><input type="submit" value="Add to Cart"><button><span>Aggiungi al carrello</span></button>')).toBe(4)
+  })
+  it('does not count theme classes, modal titles, widget settings or read more links', () => {
+    expect(buyButtons('<body class="theme cs-ajax-add-to-cart"><h5>add to cart</h5><div data-settings="show_add_to_cart"></div><a aria-describedby="woocommerce_loop_add_to_cart_link_describedby_1" class="button" data-product_id="1">Leggi tutto</a>')).toBe(0)
+  })
+  it('drops a wholesale-only shop and keeps one closed for holidays', () => {
+    expect(b2cVerdict(`${shop}${policy}<p>This store is for wholesale partners only.</p>`)).toBe('B2B: solo rivenditori')
+    expect(b2cVerdict(`${shop}${policy}<p>Le vendite online sono sospese dal 14 al 20 luglio</p>`)).toBeNull()
   })
 })

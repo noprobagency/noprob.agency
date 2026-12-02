@@ -7,7 +7,7 @@
 // too. Warm leads (replies) are not touched. Prints counts only.
 //
 // Usage: COLD_CRM_PATH=<crm clone> node scripts/requalify-b2c.mjs [--dry] [--line it|us] [--detail]
-//        [--save <checks.json>] [--checks <checks.json>] [--recover]
+//        [--save <checks.json>] [--checks <checks.json>] [--recover] [--recheck]
 import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { pool } from '../lib/cold/fetch-platform.mjs'
@@ -70,7 +70,8 @@ for (const l of todo(db)) {
     } else out[k].esclusi++
     continue
   }
-  if (!c || c.b2c) {
+  // --recheck: a lead that passed before is not dropped because its site does not answer today.
+  if (!c || c.b2c || (args.includes('--recheck') && c.reason === 'site unreachable')) {
     out[k].passati++
     continue
   }
