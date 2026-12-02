@@ -10,7 +10,7 @@ import { execFileSync } from 'node:child_process'
 import { GIT_TIMEOUT_MS, pushWithRetry } from '../lib/cold/git-sync.mjs'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { addWorkingDays, stepsOf } from '../lib/cold-email/sequence.mjs'
+import { addWorkingDays, lineOf, stepsOf } from '../lib/cold-email/sequence.mjs'
 
 const args = process.argv.slice(2)
 const repo = args.find((a) => !a.startsWith('--'))
@@ -25,7 +25,7 @@ const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Lisbon'
 const nextDate = (l) => {
   const next = stepsOf(l)[l.sequence.sent.length]
   if (l.segment !== 'target' || l.sequence.stoppedAt || l.sequence.oneShot || !next) return null
-  return l.sequence.sent.length ? addWorkingDays(l.sequence.sent[0].date, next.day) : null
+  return l.sequence.sent.length ? addWorkingDays(l.sequence.sent[0].date, next.day, lineOf(l)) : null
 }
 
 const direct = leads.map((l) => ({

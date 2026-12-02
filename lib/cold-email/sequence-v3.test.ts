@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { pagespeed } from '../cold/us-finding.mjs'
-import { DATO_BUDGET_MS, canMeasure, fraseDato, renderV3First, v3Subject } from './sequence-v3.mjs'
+import { DATO_BUDGET_MS, canMeasure, fewestTriesFirst, fraseDato, isLastFirstsRun, renderV3First, v3Subject } from './sequence-v3.mjs'
 import { dueStep, render } from './sequence.mjs'
 
 describe('Italy v3 first email', () => {
@@ -73,5 +73,20 @@ describe('homepage measure in a send run', () => {
     expect(await pagespeed('https://example.com/', 'k', { wait, pauses: [0] })).toBe(null)
     expect(fetch).toHaveBeenCalledTimes(1)
     expect(wait).not.toHaveBeenCalled()
+  })
+})
+
+describe('first emails that could not be measured (2/12)', () => {
+  it('falls back to v2 only in the last run of the last day of first emails', () => {
+    expect(isLastFirstsRun({ slots: 1, waiting: 4, capLeft: 6 })).toBe(true)
+    expect(isLastFirstsRun({ slots: 1, waiting: 150, capLeft: 6 })).toBe(false) // more days of first emails ahead
+    expect(isLastFirstsRun({ slots: 3, waiting: 4, capLeft: 40 })).toBe(false) // more runs today
+    expect(isLastFirstsRun({ slots: 1, waiting: 4, capLeft: 0 })).toBe(false) // cap reached or first emails paused
+  })
+  it('puts the stores that keep failing last, in the same order otherwise', () => {
+    const d = (n: string, datoTries?: number) => ({ lead: { n, datoTries } })
+    const items = [d('a', 2), d('b'), d('c', 1), d('e')]
+    expect(fewestTriesFirst(items).map((x) => x.lead.n)).toEqual(['b', 'e', 'c', 'a'])
+    expect(items[0].lead.n).toBe('a')
   })
 })

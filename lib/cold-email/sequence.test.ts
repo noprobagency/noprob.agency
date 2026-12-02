@@ -319,3 +319,39 @@ describe('Italy it-cat test (D-107)', () => {
     expect(nextArm([{ sequence: { arm: 'control' } }], 'antonio')).toBe('it-cat')
   })
 })
+
+describe('holidays (2/12)', () => {
+  const lead = (line: string | undefined, sent: { step: string; date: string }[] = [], version?: string) => ({ segment: 'target', line, lang: line ? 'en' : 'it', brand: 'Acme', firstName: 'Sam', finding: 'x', sequence: { sent, stoppedAt: null, version } })
+  it('sends nothing on the holidays of each line', () => {
+    for (const day of ['2026-12-08', '2026-12-25', '2027-01-01', '2027-01-06']) expect(dueStep(lead(undefined), day)).toBeNull()
+    for (const day of ['2026-12-25', '2027-01-01']) expect(dueStep(lead('us'), day)).toBeNull()
+    for (const day of ['2026-12-08', '2027-01-06']) expect(dueStep(lead('us'), day)?.key).toBe('e1')
+    expect(dueStep(lead(undefined), '2026-12-07')?.key).toBe('e1')
+    const open = lead(undefined, [{ step: 'e1', date: '2026-12-01' }], ITCAT_VERSION)
+    expect(dueStep(open, '2026-12-08')).toBeNull() // overdue, still not on a holiday
+    expect(dueStep(open, '2026-12-09')?.key).toBe('e2')
+  })
+  it('skips them in the day counts of the line', () => {
+    expect(addWorkingDays('2026-12-07', 1)).toBe('2026-12-09')
+    expect(addWorkingDays('2026-12-07', 1, 'us')).toBe('2026-12-08')
+    expect(addWorkingDays('2026-12-24', 1)).toBe('2026-12-28')
+    expect(addWorkingDays('2026-12-24', 1, 'us')).toBe('2026-12-28')
+    expect(addWorkingDays('2027-01-05', 1)).toBe('2027-01-07')
+    const us = lead('us', [{ step: 'e1', date: '2026-12-21' }], 'us2') // day 4 would be 25/12
+    expect(dueStep(us, '2026-12-24')).toBeNull()
+    expect(dueStep(us, '2026-12-28')?.key).toBe('e2')
+  })
+  it('leaves the day counts over Thanksgiving as they were', () => {
+    expect(addWorkingDays('2026-11-24', 4, 'us')).toBe('2026-11-30')
+  })
+})
+
+describe('control leads waiting for their measure (2/12)', () => {
+  it('count in their arm while they can still get the first email, not once they are out', () => {
+    const parked = { segment: 'target', sequence: { arm: 'control', mailbox: 'hello', sent: [], stoppedAt: null as string | null } }
+    expect(nextArm([{ segment: 'target', sequence: { arm: 'it-cat', mailbox: 'hello', sent: [{}] } }], 'hello')).toBe('control')
+    expect(nextArm([{ segment: 'target', sequence: { arm: 'it-cat', mailbox: 'hello', sent: [{}] } }, parked], 'hello')).toBe('it-cat')
+    const out = { ...parked, segment: 'review', sequence: { ...parked.sequence, stoppedAt: '2026-12-03' } }
+    expect(nextArm([{ segment: 'target', sequence: { arm: 'it-cat', mailbox: 'hello', sent: [{}] } }, out], 'hello')).toBe('control')
+  })
+})
