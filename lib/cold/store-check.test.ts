@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { b2cVerdict, CART_PAGE, emailOnSite, isChallenge, productOffer, shopLink } from './store-check.mjs'
+import { b2cVerdict, buyButtons, CART_PAGE, emailOnSite, isChallenge, productOffer, shopLink } from './store-check.mjs'
 
 const policy = '<footer><a href="/spedizioni-e-resi">Spedizioni e resi</a></footer>'
 const shop = `<a href="/carrello/">Carrello</a>
@@ -156,5 +156,18 @@ describe('isChallenge', () => {
     expect(isChallenge('<html><head> <title>CrowdSec Captcha</title></head></html>')).toBe(true)
     expect(isChallenge('<title>Just a moment...</title>')).toBe(true)
     expect(isChallenge(`<title>Gigolè Store - Abbigliamento</title>${shop}`)).toBe(false)
+  })
+})
+
+describe('buyButtons', () => {
+  it('counts what buys', () => {
+    expect(buyButtons('<a href="/shop/?add-to-cart=12" class="button">Scegli</a><button name="add" type="submit">Add to bag</button><input type="submit" value="Add to Cart"><button><span>Aggiungi al carrello</span></button>')).toBe(4)
+  })
+  it('does not count theme classes, modal titles, widget settings or read more links', () => {
+    expect(buyButtons('<body class="theme cs-ajax-add-to-cart"><h5>add to cart</h5><div data-settings="show_add_to_cart"></div><a aria-describedby="woocommerce_loop_add_to_cart_link_describedby_1" class="button" data-product_id="1">Leggi tutto</a>')).toBe(0)
+  })
+  it('drops a wholesale-only shop and keeps one closed for holidays', () => {
+    expect(b2cVerdict(`${shop}${policy}<p>This store is for wholesale partners only.</p>`)).toBe('B2B: solo rivenditori')
+    expect(b2cVerdict(`${shop}${policy}<p>Le vendite online sono sospese dal 14 al 20 luglio</p>`)).toBeNull()
   })
 })

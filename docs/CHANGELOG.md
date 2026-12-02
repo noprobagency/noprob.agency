@@ -8,7 +8,8 @@ old entries, add a new one on top.
 
 - Cold outreach, D-109, two filter defects found with Dante's valdibella.com: WooCommerce "read more" links of products that cannot be bought (and plugin file names) counted as add to cart, and the store API counted products out of stock. Now only real buttons count, and the API only products purchasable, in stock and priced. A shop that takes orders by email or has suspended online sales is out.
 - A captcha or bot-check page counts as "site unreachable", not as a shop without a cart. With one B2B word the store API, or a product page that sells plus a working cart, can prove a real shop.
-- Real stores the check missed (Ada's positive controls): the shop is looked for where the domain redirects (appareltogifts.com), product sitemaps of any name are read (BigCommerce), and a product page with a real add to cart and a visible price is evidence even without JSON-LD. Offers out of stock do not count.
+- Real stores the check missed (Ada's positive controls): the shop is looked for where the domain redirects (appareltogifts.com), product sitemaps of any name are read (BigCommerce), and a product page with a real add to cart and a visible price is evidence even without JSON-LD. Offers out of stock and affiliate products do not count.
+- Buttons are counted one by one (`buyButtons`: what a link, button or input does or says), so theme classes, modal titles and widget settings no longer pass a showcase site. A shop for wholesale partners only is out; a holiday notice with dates does not put a shop out.
 - `scripts/requalify-b2c.mjs --recheck`: checks the queue again without dropping a lead only because its site does not answer today.
 
 ### Changelog v1.240.0 (2 Dec 2026)
