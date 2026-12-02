@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { b2cVerdict, shopLink } from './store-check.mjs'
+import { b2cVerdict, emailOnSite, shopLink } from './store-check.mjs'
 
 const policy = '<footer><a href="/spedizioni-e-resi">Spedizioni e resi</a></footer>'
 const shop = `<a href="/carrello/">Carrello</a>
@@ -77,5 +77,18 @@ describe('b2cVerdict services for ecommerce (D-109 addendum)', () => {
   })
   it('drops a supplier to the industry by its title', () => {
     expect(b2cVerdict(`<title>Trapper srl - Pellicce per l&#039;industria della moda</title>${store}`)).toMatch(/^B2B: titolo "per l'industria"/)
+  })
+})
+
+describe('emailOnSite', () => {
+  it('accepts the store domain, a subdomain and the same name on another extension', () => {
+    expect(emailOnSite('anna@brand.it', 'brand.it')).toBe(true)
+    expect(emailOnSite('anna@shop.brand.it', 'brand.it')).toBe(true)
+    expect(emailOnSite('anna@brand.com', 'www.brand.it')).toBe(true)
+    expect(emailOnSite('anna@brand.co.uk', 'brand.com')).toBe(true)
+    expect(emailOnSite('anna@damiani.com', 'damianigroup.com')).toBe(true)
+  })
+  it('refuses a company with a similar name on another domain', () => {
+    expect(emailOnSite('info@greatescapescypress.com', 'greatescapes.it')).toBe(false)
   })
 })

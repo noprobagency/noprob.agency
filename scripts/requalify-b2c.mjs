@@ -3,13 +3,14 @@
 // still to be written to (target, sequence not stopped: first email ready or follow-ups due)
 // is checked again with a plain fetch (lib/cold/store-check.mjs b2cCheck, free). A lead that
 // fails goes to review with reason "non-B2C: <why>" and its sequence stops ("non-B2C"), so no
-// first email or follow-up leaves. Warm leads (replies) are not touched. Prints counts only.
+// first email or follow-up leaves. A company email on another domain than the store is out
+// too. Warm leads (replies) are not touched. Prints counts only.
 //
 // Usage: COLD_CRM_PATH=<crm clone> node scripts/requalify-b2c.mjs [--dry] [--line it|us]
 import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { pool } from '../lib/cold/fetch-platform.mjs'
-import { b2cCheck } from '../lib/cold/store-check.mjs'
+import { b2cCheck, emailOnSite } from '../lib/cold/store-check.mjs'
 
 const CRM = process.env.COLD_CRM_PATH
 if (!CRM) {
@@ -43,7 +44,10 @@ const reasons = {}
 for (const l of todo(db)) {
   const k = `${lineOf(l)} ${l.sequence?.sent?.length ? 'in sequenza' : 'prima email'}`
   out[k] ||= { passati: 0, esclusi: 0 }
-  const c = checks.get(l.domain)
+  // A company mailbox on another domain is someone else (Dante, 2 Dec 2026); private
+  // mailboxes (gmail and the like) are decided elsewhere.
+  const offSite = l.email && !l.privateMailbox && !emailOnSite(l.email, l.domain)
+  const c = offSite ? { b2c: false, reason: 'email fuori dominio' } : checks.get(l.domain)
   if (!c || c.b2c) {
     out[k].passati++
     continue
