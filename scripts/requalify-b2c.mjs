@@ -7,7 +7,7 @@
 // too. Warm leads (replies) are not touched. Prints counts only.
 //
 // Usage: COLD_CRM_PATH=<crm clone> node scripts/requalify-b2c.mjs [--dry] [--line it|us] [--detail]
-//        [--save <checks.json>] [--checks <checks.json>]
+//        [--save <checks.json>] [--checks <checks.json>] [--recover]
 import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { pool } from '../lib/cold/fetch-platform.mjs'
@@ -32,7 +32,12 @@ try {
 
 const FILE = `${CRM}/state/leads.json`
 const lineOf = (l) => (l.line === 'us' ? 'us' : 'it')
-const todo = (db) => db.leads.filter((l) => l.segment === 'target' && !l.sequence?.stoppedAt && (!only || lineOf(l) === only))
+// --recover: the second pass (Claudio, 2 Dec 2026) on leads excluded for "no add to cart" only;
+// a lead that passes now (cart drawn in script, proven by a product offer and a working cart)
+// goes back to the queue where it was. Everything else stays excluded.
+const RECOVER = args.includes('--recover')
+const noCart = (l) => l.segment === 'review' && l.sequence?.stopReason === 'non-B2C' && l.reason === 'non-B2C: no add to cart'
+const todo = (db) => db.leads.filter((l) => (RECOVER ? noCart(l) : l.segment === 'target' && !l.sequence?.stoppedAt) && (!only || lineOf(l) === only))
 const first = JSON.parse(readFileSync(FILE, 'utf8'))
 const domains = [...new Set(todo(first).map((l) => l.domain))]
 // --save <file> keeps the slow checks; --checks <file> applies them in seconds right after a
@@ -55,6 +60,16 @@ for (const l of todo(db)) {
   // mailboxes (gmail and the like) are decided elsewhere.
   const offSite = l.email && !l.privateMailbox && !emailOnSite(l.email, l.domain)
   const c = offSite ? { b2c: false, reason: 'email fuori dominio' } : checks.get(l.domain)
+  if (RECOVER) {
+    if (c?.b2c && !offSite) {
+      out[k].passati++
+      if (!dry) {
+        Object.assign(l, { segment: 'target', reason: null })
+        Object.assign(l.sequence, { stoppedAt: null, stopReason: null })
+      }
+    } else out[k].esclusi++
+    continue
+  }
   if (!c || c.b2c) {
     out[k].passati++
     continue

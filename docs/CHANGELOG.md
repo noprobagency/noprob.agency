@@ -4,6 +4,11 @@ Newest first. Rules live in [AGENT.md](../AGENT.md), the current architecture in
 [ARCHITECTURE.md](ARCHITECTURE.md). Every entry here is history: do not update
 old entries, add a new one on top.
 
+### Changelog v1.239.0 (2 Dec 2026)
+
+- Cold outreach, D-109 second pass: a store whose theme draws the cart in script passes the B2C check only with clear evidence, plain fetch: a product page (linked from the home or from the product sitemap, robots.txt first) whose JSON-LD offers a price, and an add to cart in that page or a working cart page (empty cart, subtotal, proceed to checkout; not a soft 404). The verdict runs again on that page, so B2B, title, services and email-domain rules still apply.
+- `scripts/requalify-b2c.mjs --recover`: rechecks only the leads excluded for "no add to cart" and puts back the ones that now pass.
+
 ### Changelog v1.238.0 (2 Dec 2026)
 
 - Cold outreach, D-109: a lead is valid only if the site is a B2C store selling to consumers with a real cart. New `b2cCheck` in `lib/cold/store-check.mjs` (plain fetch, free): add to cart, a public price, a cart and a consumer shipping or returns policy on the home or on one shop or product page; out with any B2B-only signal (VAT holders or professionals only, prices behind a login, reseller area, B2B portal, trade account), with two B2B words, or with one on a weak shop; out too when the homepage title says manufacturer, supplier, wholesale, distributor, custom embroidery, apparel, patches or flags, uniforms or shop tools (tested on Ada's 9 US cases: all out), or supplies the industry; SaaS, agencies and services for ecommerce are out too (demo, plans and pricing, "per il tuo e-commerce", web agency, consulting, integrations; agency, software or consulting in the title). Dante's Italian cases with a domain: all out but one, a real outdoor store. Signals are read in the markup without scripts and styles; a store whose theme draws products in script passes when its own public API (WooCommerce Store API or Shopify products.json, free) sells products with a price. When unsure, out.
