@@ -32,7 +32,8 @@ import { cleanCompany } from '../lib/cold-email/approve.mjs'
 import { importUsRows, lotDone, mtimeOf, outOfTarget, readImported, readLot, releaseNoHook, saveImported, usLotFiles } from '../lib/cold-email/us-lots.mjs'
 import { pool } from '../lib/cold/fetch-platform.mjs'
 import { gojiberryDomains, gojiberryOn, gojiberryQueuedToday, gojiberryRemaining, loadGojiberryDomains, saveGojiberryDomains } from '../lib/cold-email/gojiberry.mjs'
-import { domainOf, excludeDomains, stopStore } from '../lib/cold-email/leads.mjs'
+import { domainOf, excludeDomains } from '../lib/cold-email/leads.mjs'
+import { applyOutcome, isWatched } from '../lib/cold-email/replies.mjs'
 import { appendSuppressed, applySuppressed, readSuppressed, refusals } from '../lib/cold-email/suppression.mjs'
 import { publishTaken, takenBody } from '../lib/cold-email/taken.mjs'
 import { SEQUENCE_VERSION, dueDate, dueStep, followUpCap, lineOf, orderFirsts, render } from '../lib/cold-email/sequence.mjs'
@@ -74,7 +75,7 @@ const db = JSON.parse(readFileSync(LEADS, 'utf8'))
 const save = () => {
   if (!dry) writeFileSync(LEADS, JSON.stringify({ ...db, updatedAt: new Date().toISOString() }, null, 2))
 }
-const stats = { shopify: 0, v3: 0, itcat: 0, control: 0, replies: 0, optouts: 0, bounces: 0, sent: { e1: 0, e2: 0, e3: 0, e4: 0, e5: 0 }, skipped: 0, recent: 0 }
+const stats = { shopify: 0, v3: 0, itcat: 0, control: 0, replies: 0, optouts: 0, bounces: 0, excluded: { reply: 0, optout: 0 }, sent: { e1: 0, e2: 0, e3: 0, e4: 0, e5: 0 }, skipped: 0, recent: 0 }
 
 // Mailboxes: antonio@ always, plus config.mailboxes (e.g. hello@ with its own Keychain token).
 // Every lead keeps the mailbox of its first email (sequence.mailbox, antonio@ when unset):
@@ -101,9 +102,9 @@ for (const lead of db.leads) {
   const seq = lead.sequence
   const box = boxOf(lead)
   if (!box?.api) continue
-  // Warm leads stay under watch: a later message can still ask to be removed.
-  const warm = lead.segment === 'warm'
-  if (!seq.threadId || !(warm || (lead.segment === 'target' && !seq.stoppedAt))) continue
+  // Running sequences, warm leads and the stores excluded as non-B2C after our first email
+  // (D-109): nothing more goes out to the last ones, but a no or a reply is still recorded.
+  if (!isWatched(lead)) continue
   let outcome = threadOutcome(await box.api.thread(seq.threadId))
   if (outcome === 'reply' || outcome === 'optout') {
     const full = await box.api.threadFull(seq.threadId)
@@ -112,21 +113,12 @@ for (const lead of db.leads) {
     const lastSent = seq.sent.at(-1)
     if (outcome === 'optout' && lastSent?.step === 'e4' && lastSent.copy === V3_VERSION && isBareNo(lastReplyText(full))) outcome = 'reply'
   }
-  if (!outcome || (warm && outcome !== 'optout')) continue
-  seq.stoppedAt ||= today
-  seq.stopReason = outcome
-  if (outcome === 'reply') {
-    stats.replies++
-    Object.assign(lead, { segment: 'warm', reason: 'reply to sequence', priority: 1, note: `Risposta alla sequenza dopo ${seq.sent.length} email` })
-    stopStore(db.leads, lead.domain, `${lead.email} ha risposto`, today) // the whole store stops
-  } else if (outcome === 'optout') {
-    stats.optouts++ // to docs/cold/suppressed.txt below, with every other refusal
-    Object.assign(lead, { segment: 'suppressed', reason: 'opt-out' })
-    stopStore(db.leads, lead.domain, `${lead.email} ha detto no`, today)
-  } else {
-    stats.bounces++
-    Object.assign(lead, { segment: 'suppressed', reason: 'bounce' })
-  }
+  const done = applyOutcome(db.leads, lead, outcome, today)
+  if (!done) continue
+  if (done.outcome === 'reply') stats.replies++
+  else if (done.outcome === 'optout') stats.optouts++ // to docs/cold/suppressed.txt below, with every other refusal
+  else stats.bounces++
+  if (done.excluded && done.outcome !== 'bounce') stats.excluded[done.outcome]++
 }
 save()
 
@@ -150,6 +142,7 @@ if (!dry) appendSuppressed(refusals(db.leads), 'no / opt-out')
 save()
 
 let note = ''
+if (stats.excluded.reply || stats.excluded.optout) note += ` · da esclusi non-B2C: risposte ${stats.excluded.reply}, no ${stats.excluded.optout}`
 // 2b. US batches finished by Ada's finding script go into leads.json (this run owns it).
 // Mac only: the sites are checked live, and datacenter addresses are often blocked.
 // With us2 approved (D-107) no finding is needed: batches go in as they are, and the leads
