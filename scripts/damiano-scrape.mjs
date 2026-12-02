@@ -41,6 +41,7 @@ import { fetchPlatform, pool } from '../lib/cold/fetch-platform.mjs'
 import { listContacts } from '../lib/cold/gojiberry.mjs'
 import { peopleRows } from '../lib/cold/people-rows.mjs'
 import { reviewYield, SUPPLY, supplyGate } from '../lib/cold/supply-gate.mjs'
+import { b2cCheck } from '../lib/cold/store-check.mjs'
 
 const run = promisify(execFile)
 const args = process.argv.slice(2)
@@ -430,7 +431,8 @@ async function html(url) {
     clearTimeout(timer)
   }
 }
-const STORE_V = 2
+// v3 (D-109, 2 Dec 2026): every store passes the B2C check too, so the cached ones are checked again.
+const STORE_V = 3
 const NOT_COLD_TEXT = /\b(cbd|cannabis|marijuana|thc|delta[- ]?8|kratom|firearms?|handguns?|ammunition|ammo|gun ?shop|armeria|armi da fuoco)\b/i
 // Country domains other than .us; .co, .io, .ai, .me, .tv and the like are used as generic ones.
 const GENERIC_CC = new Set(['us', 'co', 'io', 'ai', 'me', 'tv', 'ly', 'fm', 'gg', 'so', 'sh', 'to', 'ws'])
@@ -460,10 +462,21 @@ async function storeCheck(c) {
   // store must be in the US (no foreign country domain, no Canadian address without a US one).
   const notCold = NOT_COLD_TEXT.test(home)
   const foreign = US && (FOREIGN_TLD(c.domain) || (CA_ADDRESS.test(home) && !US_ADDRESS.test(home)))
-  const drop = !cart ? 'no-cart' : notCold ? 'not-cold' : foreign ? 'not-us' : b2b >= 2 && cart < 3 ? 'b2b' : null
+  let drop = !cart ? 'no-cart' : notCold ? 'not-cold' : foreign ? 'not-us' : b2b >= 2 && cart < 3 ? 'b2b' : null
+  // D-109: a B2C store only (add to cart, public price, consumer policy, no B2B-only signals).
+  let b2cReason = null
+  if (!drop) {
+    const b2c = await b2cCheck(c.domain)
+    if (!b2c.b2c) {
+      // A fetch failure is not cached: the site is tried again next time.
+      if (b2c.reason === 'site unreachable') return { drop: 'unreachable' }
+      drop = 'not-b2c'
+      b2cReason = b2c.reason
+    }
+  }
   // A franchise brand's site: its "owner" is often the owner of one location (see branchOwner).
   const franchise = /own a franchise|franchis(e|ing) (opportunit|inquir|info)|become a franchisee/i.test(home)
-  c.store = { v: STORE_V, cart, b2b, shopPath, drop, franchise, at: new Date().toISOString() }
+  c.store = { v: STORE_V, cart, b2b, shopPath, drop, b2cReason, franchise, at: new Date().toISOString() }
   save()
   return c.store
 }

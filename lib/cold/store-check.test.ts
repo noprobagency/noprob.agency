@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest'
+import { b2cVerdict, shopLink } from './store-check.mjs'
+
+const policy = '<footer><a href="/spedizioni-e-resi">Spedizioni e resi</a></footer>'
+const shop = `<a href="/carrello/">Carrello</a>
+  <div class="product"><span class="woocommerce-Price-amount">49,00 €</span><button class="add_to_cart_button">Aggiungi al carrello</button></div>
+  <div class="product"><span class="woocommerce-Price-amount">59,00 €</span><button class="add_to_cart_button">Aggiungi al carrello</button></div>
+  <div class="product"><span class="woocommerce-Price-amount">69,00 €</span></div>`
+
+describe('b2cVerdict (D-109)', () => {
+  it('passes a consumer store with cart, prices and a returns policy', () => {
+    expect(b2cVerdict(`<html>${shop}${policy}</html>`)).toBeNull()
+  })
+  it('passes when the cart is on the shop page and not on the home', () => {
+    expect(b2cVerdict(`<html><h1>Benvenuti</h1>${policy}</html>`, shop)).toBeNull()
+  })
+  it('drops a showcase site without add to cart', () => {
+    expect(b2cVerdict(`<html><h1>La nostra storia</h1><a href="/contatti">Contatti</a>${policy}</html>`)).toBe('no add to cart')
+  })
+  it('drops a catalogue with add to quote and no public price', () => {
+    expect(b2cVerdict(`<html><button class="add_to_cart_button">Aggiungi</button><a href="/cart/">Lista</a>${policy}</html>`)).toBe('no public price')
+  })
+  it('drops a store sold to VAT holders only, even with a cart', () => {
+    expect(b2cVerdict(`<html>${shop}${policy}<p>Vendita riservata ai titolari di partita IVA</p></html>`)).toMatch(/^B2B/)
+  })
+  it('drops prices behind a login', () => {
+    expect(b2cVerdict(`<html>${shop}${policy}<p>Accedi per vedere i prezzi</p></html>`)).toMatch(/^B2B: listino riservato/)
+  })
+  it('drops a reseller area or a B2B portal', () => {
+    expect(b2cVerdict(`<html>${shop}${policy}<a href="/area-rivenditori">Area rivenditori</a></html>`)).toMatch(/^B2B/)
+    expect(b2cVerdict(`<html>${shop}${policy}<a href="/b2b">Portale B2B</a></html>`)).toMatch(/^B2B/)
+  })
+  it('drops two B2B words on a store', () => {
+    expect(b2cVerdict(`<html>${shop}${policy}<p>Vendita all'ingrosso, richiedi un preventivo</p></html>`)).toBe('B2B: ingrosso, preventivo')
+  })
+  it('keeps a real store with one stockist link', () => {
+    expect(b2cVerdict(`<html>${shop}${policy}<a href="/wholesale">Wholesale</a></html>`)).toBeNull()
+  })
+  it('drops one B2B word on a weak store', () => {
+    const weak = '<a href="/cart">Cart</a><span class="price">€ 10,00</span><button class="add_to_cart_button">Add to cart</button>'
+    expect(b2cVerdict(`<html>${weak}${policy}<p>Distributor of fine fabrics</p></html>`)).toBe('B2B: distributor')
+  })
+  it('drops a store with no consumer shipping or returns policy', () => {
+    expect(b2cVerdict(`<html>${shop}</html>`)).toBe('no consumer shipping or returns policy')
+  })
+})
+
+describe('shopLink', () => {
+  it('finds a product or collection page on the same site and skips assets', () => {
+    const home = '<link href="/cdn/shop/t/1/assets/app.css"><a href="https://other.com/shop/x">x</a><a href="/collections/new-in">New</a>'
+    expect(shopLink(home, 'store.it')).toBe('https://store.it/collections/new-in')
+  })
+  it('returns null without a shop link', () => {
+    expect(shopLink('<a href="/chi-siamo">Chi siamo</a>', 'store.it')).toBeNull()
+  })
+})
