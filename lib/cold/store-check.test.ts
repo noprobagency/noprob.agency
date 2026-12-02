@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { b2cVerdict, emailOnSite, shopLink } from './store-check.mjs'
+import { b2cVerdict, CART_PAGE, emailOnSite, productOffer, shopLink } from './store-check.mjs'
 
 const policy = '<footer><a href="/spedizioni-e-resi">Spedizioni e resi</a></footer>'
 const shop = `<a href="/carrello/">Carrello</a>
@@ -115,5 +115,21 @@ describe('b2cVerdict store locator', () => {
 describe('b2cVerdict manufacturing', () => {
   it('drops a site that talks about manufacturing again and again', () => {
     expect(b2cVerdict(`${shop}${policy}<p>Manufacturing for brands. Our manufacturing team. Small batch manufacturing.</p>`)).toBe('B2B: produttore')
+  })
+})
+
+describe('second pass for carts drawn in script', () => {
+  it('reads the price of a product offer in JSON-LD', () => {
+    const page = '<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Product","name":"Ivy","offers":{"@type":"Offer","price":"170.00","priceCurrency":"EUR"}}]}</script>'
+    expect(productOffer(page)).toEqual({ price: 170, currency: 'EUR' })
+  })
+  it('ignores JSON-LD without a priced product', () => {
+    expect(productOffer('<script type="application/ld+json">{"@type":"Organization","name":"X"}</script>')).toBeNull()
+    expect(productOffer('<script type="application/ld+json">{"@type":"Product","offers":{"price":"0"}}</script>')).toBeNull()
+  })
+  it('knows a cart page from a soft 404', () => {
+    expect(CART_PAGE.test('<h1>Carrello</h1><p>Il tuo carrello è vuoto.</p>')).toBe(true)
+    expect(CART_PAGE.test('<p>Your cart is currently empty.</p>')).toBe(true)
+    expect(CART_PAGE.test('<h1>Benvenuti nella nostra azienda</h1>')).toBe(false)
   })
 })
