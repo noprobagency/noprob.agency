@@ -127,6 +127,7 @@ describe('second pass for carts drawn in script', () => {
   it('ignores JSON-LD without a priced product', () => {
     expect(productOffer('<script type="application/ld+json">{"@type":"Organization","name":"X"}</script>')).toBeNull()
     expect(productOffer('<script type="application/ld+json">{"@type":"Product","offers":{"price":"0"}}</script>')).toBeNull()
+    expect(productOffer('<script type="application/ld+json">{"@type":"Product","offers":{"price":"12","availability":"https://schema.org/OutOfStock"}}</script>')).toBeNull()
   })
   it('knows a cart page from a soft 404', () => {
     expect(CART_PAGE.test('<h1>Carrello</h1><p>Il tuo carrello è vuoto.</p>')).toBe(true)
