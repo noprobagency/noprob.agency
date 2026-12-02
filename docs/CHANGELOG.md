@@ -4,13 +4,18 @@ Newest first. Rules live in [AGENT.md](../AGENT.md), the current architecture in
 [ARCHITECTURE.md](ARCHITECTURE.md). Every entry here is history: do not update
 old entries, add a new one on top.
 
-### Changelog v1.241.0 (2 Dec 2026)
+### Changelog v1.242.0 (2 Dec 2026)
 
 - Cold outreach, D-109, two filter defects found with Dante's valdibella.com: WooCommerce "read more" links of products that cannot be bought (and plugin file names) counted as add to cart, and the store API counted products out of stock. Now only real buttons count, and the API only products purchasable, in stock and priced. A shop that takes orders by email or has suspended online sales is out.
 - A captcha or bot-check page counts as "site unreachable", not as a shop without a cart. With one B2B word the store API, or a product page that sells plus a working cart, can prove a real shop.
 - Real stores the check missed (Ada's positive controls): the shop is looked for where the domain redirects (appareltogifts.com), product sitemaps of any name are read (BigCommerce), and a product page with a real add to cart and a visible price is evidence even without JSON-LD. Offers out of stock and affiliate products do not count.
 - Buttons are counted one by one (`buyButtons`: what a link, button or input does or says), so theme classes, modal titles and widget settings no longer pass a showcase site. A shop for wholesale partners only is out; a holiday notice with dates does not put a shop out.
 - `scripts/requalify-b2c.mjs --recheck`: checks the queue again without dropping a lead only because its site does not answer today.
+
+### Changelog v1.241.0 (2 Dec 2026)
+
+- Cold outreach, D-109: the daily run still reads the threads of the stores excluded as non-B2C that we had already written to. A no goes to suppressed.txt (email and store domain), a real reply moves the lead to `warm` with the reason it was excluded, and nothing is ever sent to them again. The outcome logic moved to `lib/cold-email/replies.mjs`, with tests. Since the exclusion on 2/12 these threads were skipped, and one no had to be recorded by hand.
+- Cold outreach: opt-out detection reads a refusal split over two lines by the mail client. On 1/12 "non siamo" / "interessati" was read as a normal reply.
 
 ### Changelog v1.240.0 (2 Dec 2026)
 
