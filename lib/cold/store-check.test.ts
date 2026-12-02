@@ -92,3 +92,21 @@ describe('emailOnSite', () => {
     expect(emailOnSite('info@greatescapescypress.com', 'greatescapes.it')).toBe(false)
   })
 })
+
+describe('b2cVerdict with the store API', () => {
+  it('passes a store whose theme draws products in script when the API sells them', () => {
+    const home = `<a href="/cart/">Cart</a>${policy}`
+    expect(b2cVerdict(home)).toBe('no add to cart')
+    expect(b2cVerdict(home, null, 12)).toBeNull()
+  })
+  it('still drops a B2B site that sells through its API', () => {
+    expect(b2cVerdict(`<p>Vendita riservata ai titolari di partita IVA</p>${policy}`, null, 12)).toMatch(/^B2B/)
+  })
+})
+
+describe('b2cVerdict store locator', () => {
+  it('does not count "trova un rivenditore" as a B2B word', () => {
+    const weak = '<a href="/cart">Cart</a><span class="price">€ 10,00</span><button class="add_to_cart_button">Add to cart</button>'
+    expect(b2cVerdict(`${weak}${policy}<a href="/store-locator">Trova un rivenditore</a>`)).toBeNull()
+  })
+})
