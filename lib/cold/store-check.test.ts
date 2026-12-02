@@ -74,6 +74,7 @@ describe('b2cVerdict services for ecommerce (D-109 addendum)', () => {
     expect(b2cVerdict(`${store}<a href="/demo">Richiedi una demo</a>`)).toBe('B2B: servizi per ecommerce')
     expect(b2cVerdict(`${store}<h2>La spedizione perfetta per il tuo e-commerce</h2>`)).toBe('B2B: servizi per ecommerce')
     expect(b2cVerdict(`<title>Agenzia a Milano</title>${store}`)).toMatch(/^B2B: titolo "agenzia"/)
+    expect(b2cVerdict(`${store}<footer><a href="https://x.it">Web Agency Modena</a><img alt="agenzia di comunicazione"></footer>`)).toBeNull()
   })
   it('drops a supplier to the industry by its title', () => {
     expect(b2cVerdict(`<title>Trapper srl - Pellicce per l&#039;industria della moda</title>${store}`)).toMatch(/^B2B: titolo "per l'industria"/)
@@ -108,5 +109,11 @@ describe('b2cVerdict store locator', () => {
   it('does not count "trova un rivenditore" as a B2B word', () => {
     const weak = '<a href="/cart">Cart</a><span class="price">€ 10,00</span><button class="add_to_cart_button">Add to cart</button>'
     expect(b2cVerdict(`${weak}${policy}<a href="/store-locator">Trova un rivenditore</a>`)).toBeNull()
+  })
+})
+
+describe('b2cVerdict manufacturing', () => {
+  it('drops a site that talks about manufacturing again and again', () => {
+    expect(b2cVerdict(`${shop}${policy}<p>Manufacturing for brands. Our manufacturing team. Small batch manufacturing.</p>`)).toBe('B2B: produttore')
   })
 })

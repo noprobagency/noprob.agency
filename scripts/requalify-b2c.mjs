@@ -6,7 +6,8 @@
 // first email or follow-up leaves. A company email on another domain than the store is out
 // too. Warm leads (replies) are not touched. Prints counts only.
 //
-// Usage: COLD_CRM_PATH=<crm clone> node scripts/requalify-b2c.mjs [--dry] [--line it|us]
+// Usage: COLD_CRM_PATH=<crm clone> node scripts/requalify-b2c.mjs [--dry] [--line it|us] [--detail]
+//        [--save <checks.json>] [--checks <checks.json>]
 import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { pool } from '../lib/cold/fetch-platform.mjs'
@@ -34,7 +35,13 @@ const lineOf = (l) => (l.line === 'us' ? 'us' : 'it')
 const todo = (db) => db.leads.filter((l) => l.segment === 'target' && !l.sequence?.stoppedAt && (!only || lineOf(l) === only))
 const first = JSON.parse(readFileSync(FILE, 'utf8'))
 const domains = [...new Set(todo(first).map((l) => l.domain))]
-const checks = await pool(domains, 8, (d) => b2cCheck(d))
+// --save <file> keeps the slow checks; --checks <file> applies them in seconds right after a
+// fresh pull, so the write never races the send runs' pushes.
+const opt = (k) => (args.includes(`--${k}`) ? args[args.indexOf(`--${k}`) + 1] : null)
+const checks = opt('checks')
+  ? new Map(Object.entries(JSON.parse(readFileSync(opt('checks'), 'utf8'))))
+  : await pool(domains, 8, (d) => b2cCheck(d))
+if (opt('save')) writeFileSync(opt('save'), JSON.stringify(Object.fromEntries(checks)))
 
 // Read the file again just before writing: a run that ended meanwhile is not overwritten.
 const db = JSON.parse(readFileSync(FILE, 'utf8'))
