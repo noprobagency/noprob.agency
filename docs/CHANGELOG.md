@@ -4,6 +4,11 @@ Newest first. Rules live in [AGENT.md](../AGENT.md), the current architecture in
 [ARCHITECTURE.md](ARCHITECTURE.md). Every entry here is history: do not update
 old entries, add a new one on top.
 
+### Changelog v1.243.0 (2 Dec 2026)
+
+- Cold outreach: no sends on holidays, and follow-up day counts skip them. Italy 8/12, 25/12, 1/1, 6/1; USA 25/12 and 1/1. Thanksgiving stays as it was (no US sends, counts unchanged).
+- Cold outreach, it-cat test: a control store whose homepage could not be measured waits for the next runs in its arm, instead of going out as v2 or drifting to it-cat. Stores that keep failing are tried last. The v2 first email is the fallback only in the last run of the last day of Italian first emails. A store measured with no problem to name still gets v2 (6 of the first 86 control emails; 2 came from a missing measure).
+
 ### Changelog v1.241.0 (2 Dec 2026)
 
 - Cold outreach, D-109: the daily run still reads the threads of the stores excluded as non-B2C that we had already written to. A no goes to suppressed.txt (email and store domain), a real reply moves the lead to `warm` with the reason it was excluded, and nothing is ever sent to them again. The outcome logic moved to `lib/cold-email/replies.mjs`, with tests. Since the exclusion on 2/12 these threads were skipped, and one no had to be recorded by hand.
