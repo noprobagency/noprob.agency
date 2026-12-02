@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isOptOut } from './optout.mjs'
+import { isOptOut, isSubjectOptOut } from './optout.mjs'
 import { isSuppressed, parseSuppressed } from './sweep.mjs'
 
 describe('isOptOut', () => {
@@ -44,6 +44,27 @@ describe('isOptOut', () => {
   it('reads only the new part of an email reply', () => {
     expect(isOptOut('Tell me more\n\nOn Mon, Antonio wrote:\n> not interested? reply no')).toBe(false)
     expect(isOptOut('Interesting\n> unsubscribe')).toBe(false)
+  })
+})
+
+describe('polite English passes and subjects (2/12)', () => {
+  it('reads "pass" as a no, not "pass it along"', () => {
+    for (const t of ['Going to pass for now', "I'll pass, thanks", 'I\u2019ll pass on this', "We'll pass.", 'We will have to pass at this time', "I'm going to pass\n\nMary"]) expect(isOptOut(t), t).toBe(true)
+    for (const t of ["I'll pass this along to our web team", 'I will pass it on to my partner', "We'll pass your email to Anna", 'How do customers pass the checkout?']) expect(isOptOut(t), t).toBe(false)
+    expect(isOptOut('Please don\u2019t email me again')).toBe(true)
+  })
+  it('reads a no written in the subject', () => {
+    expect(isSubjectOptOut('Going to pass for now')).toBe(true)
+    expect(isSubjectOptOut('Re: Acme - not interested', ['Acme'])).toBe(true)
+    expect(isSubjectOptOut('R: no grazie', ['Acme, due cose sulle vendite'])).toBe(true)
+  })
+  it('does not read our own subject, a store name or a spam tag as a no', () => {
+    expect(isSubjectOptOut('Re: Acme, due cose sulle vendite', ['Acme, due cose sulle vendite'])).toBe(false)
+    expect(isSubjectOptOut('Re: Stop', ['Stop'])).toBe(false)
+    expect(isSubjectOptOut('R: [SPAM] Acme e l\u2019AI', ['Acme'])).toBe(false)
+    expect(isSubjectOptOut('Re: ***SPAM*** Acme', ['Acme'])).toBe(false)
+    expect(isSubjectOptOut('Re: {Spam?} Acme', ['Acme'])).toBe(false)
+    expect(isSubjectOptOut('')).toBe(false)
   })
 })
 
