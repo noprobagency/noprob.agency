@@ -4,6 +4,10 @@ Newest first. Rules live in [AGENT.md](../AGENT.md), the current architecture in
 [ARCHITECTURE.md](ARCHITECTURE.md). Every entry here is history: do not update
 old entries, add a new one on top.
 
+### Changelog v1.241.0 (2 Dec 2026)
+
+- Cold outreach, D-109: the daily run still reads the threads of the stores excluded as non-B2C that we had already written to. A no goes to suppressed.txt (email and store domain), a real reply moves the lead to `warm` with the reason it was excluded, and nothing is ever sent to them again. The outcome logic moved to `lib/cold-email/replies.mjs`, with tests. Since the exclusion on 2/12 these threads were skipped, and one no had to be recorded by hand.
+
 ### Changelog v1.240.0 (2 Dec 2026)
 
 - Cold outreach, D-109: a construction or remodeling company is out by its homepage title too (construction, costruzioni, impresa edile, remodeling); found in the second pass, where a builder's merch shop showed a priced product and a cart.
