@@ -67,3 +67,15 @@ describe('b2cVerdict title (D-109, US review)', () => {
     expect(b2cVerdict(`<title>Apparel to Gifts Embroidery – Personalized Apparel and Gifts</title>${store}`)).toBeNull()
   })
 })
+
+describe('b2cVerdict services for ecommerce (D-109 addendum)', () => {
+  const store = `${shop}${policy}`
+  it('drops SaaS and agencies that talk about shops', () => {
+    expect(b2cVerdict(`${store}<a href="/demo">Richiedi una demo</a>`)).toBe('B2B: servizi per ecommerce')
+    expect(b2cVerdict(`${store}<h2>La spedizione perfetta per il tuo e-commerce</h2>`)).toBe('B2B: servizi per ecommerce')
+    expect(b2cVerdict(`<title>Agenzia a Milano</title>${store}`)).toMatch(/^B2B: titolo "agenzia"/)
+  })
+  it('drops a supplier to the industry by its title', () => {
+    expect(b2cVerdict(`<title>Trapper srl - Pellicce per l&#039;industria della moda</title>${store}`)).toMatch(/^B2B: titolo "per l'industria"/)
+  })
+})
