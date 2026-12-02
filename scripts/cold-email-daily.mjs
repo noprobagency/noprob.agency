@@ -39,7 +39,7 @@ import { publishTaken, takenBody } from '../lib/cold-email/taken.mjs'
 import { SEQUENCE_VERSION, dueDate, dueStep, followUpCap, lineOf, orderFirsts, render } from '../lib/cold-email/sequence.mjs'
 import { US_VERSION, US_ZONE, usHours, usReady, usVersionOn } from '../lib/cold-email/sequence-us.mjs'
 import { ITCAT_VERSION, nextArm, renderItCat } from '../lib/cold-email/sequence-itcat.mjs'
-import { V3_VERSION, canMeasure, measureDato, pagespeedKey, renderV3First, v3FollowUpBody } from '../lib/cold-email/sequence-v3.mjs'
+import { V3_VERSION, canMeasure, fewestTriesFirst, isLastFirstsRun, measureDato, pagespeedKey, renderV3First, v3FollowUpBody } from '../lib/cold-email/sequence-v3.mjs'
 
 const DIR = 'cold-email/data'
 const LEADS = `${DIR}/leads.json`
@@ -75,7 +75,7 @@ const db = JSON.parse(readFileSync(LEADS, 'utf8'))
 const save = () => {
   if (!dry) writeFileSync(LEADS, JSON.stringify({ ...db, updatedAt: new Date().toISOString() }, null, 2))
 }
-const stats = { shopify: 0, v3: 0, itcat: 0, control: 0, replies: 0, optouts: 0, bounces: 0, excluded: { reply: 0, optout: 0 }, sent: { e1: 0, e2: 0, e3: 0, e4: 0, e5: 0 }, skipped: 0, recent: 0 }
+const stats = { shopify: 0, v3: 0, itcat: 0, control: 0, deferred: 0, replies: 0, optouts: 0, bounces: 0, excluded: { reply: 0, optout: 0 }, sent: { e1: 0, e2: 0, e3: 0, e4: 0, e5: 0 }, skipped: 0, recent: 0 }
 
 // Mailboxes: antonio@ always, plus config.mailboxes (e.g. hello@ with its own Keychain token).
 // Every lead keeps the mailbox of its first email (sequence.mailbox, antonio@ when unset):
@@ -229,7 +229,7 @@ if (approved.it || approved.us) {
   // the older Italian backlog took the follow-up half of every afternoon run: 4 US e2 on 150.
   const usFollowUpFirst = (d) => (approved.us && lineOf(d.lead) === 'us' ? 0 : 1)
   const followUpsDue = due.filter((d) => d.step.key !== 'e1').sort((a, b) => usFollowUpFirst(a) - usFollowUpFirst(b))
-  due.splice(0, due.length, ...followUpsDue, ...orderFirsts(due.filter((d) => d.step.key === 'e1'), { usFirst: approved.us }))
+  due.splice(0, due.length, ...followUpsDue, ...orderFirsts(fewestTriesFirst(due.filter((d) => d.step.key === 'e1')), { usFirst: approved.us }))
 
   // At most one first email per store a day, even with several people of the same store.
   const storesToday = new Set(db.leads.filter((l) => l.sequence.sent.some((x) => x.step === 'e1' && x.date === today)).map((l) => l.domain))
@@ -244,6 +244,8 @@ if (approved.it || approved.us) {
   // D-102: with first emails waiting, follow-ups take at most half of each mailbox's run;
   // the ones over that wait until after the first emails, so a free slot is never lost.
   const firstsWaiting = capLeft > 0 && due.length > followUps
+  // Only then a store that cannot be measured gets the v2 first email instead of waiting.
+  const lastFirstsRun = isLastFirstsRun({ slots, waiting: due.filter((d) => d.step.key === 'e1' && lineOf(d.lead) === 'it').length, capLeft: Math.min(capLeft, MAILBOXES.reduce((n, m) => n + m.run, 0)) })
   for (const m of MAILBOXES) Object.assign(m, { fuCap: followUpCap(m.run, firstsWaiting), fu: 0 })
   /** @type {{lead: any, step: any, late?: boolean}[]} */
   const order = [...due]
@@ -262,6 +264,11 @@ if (approved.it || approved.us) {
       continue
     }
     if (step.key === 'e1' && (firsts >= capLeft || storesToday.has(lead.domain))) continue
+    // A control store still to measure, with no measuring left in this run: skipped before any check.
+    if (step.key === 'e1' && lead.sequence.arm === 'control' && !lead.datoAt && !lastFirstsRun && config.approvedV3 === V3_VERSION && !canMeasure({ errors: datoErrors, spentMs: datoMs })) {
+      stats.deferred++
+      continue
+    }
     // Never a first email to a store Antonio wrote to by hand in the last 60 days, from any mailbox.
     if (step.key === 'e1') {
       let recent = false
@@ -284,31 +291,37 @@ if (approved.it || approved.us) {
     // First emails carry the company name as a person writes it (no SRL, no caps).
     if (step.key === 'e1') lead.brand = cleanCompany(lead.brand)
     // D-107 test: the arm of this first email, balanced inside its mailbox. it-cat needs no measure.
-    const arm = step.key === 'e1' && itCatOn && lineOf(lead) === 'it' && lead.lang === 'it' ? nextArm(db.leads, m.key) : null
+    // The arm is kept when the lead waits for its measure, so failing stores never drift to it-cat.
+    const arm = step.key === 'e1' && itCatOn && lineOf(lead) === 'it' && lead.lang === 'it' ? lead.sequence.arm || nextArm(db.leads, m.key) : null
     const itcat = arm === 'it-cat' ? renderItCat(lead, 'e1') : null
     let v3 = null
     if (!itcat && step.key === 'e1' && lineOf(lead) === 'it' && config.approvedV3 === V3_VERSION) {
-      if (!lead.datoAt && canMeasure({ errors: datoErrors, spentMs: datoMs })) {
-        const t0 = Date.now()
-        const dato = await measureDato(lead.domain, pageKey).catch((err) => {
-          console.error(`dato ${lead.domain}: ${err.message}`)
-          return { error: 'exception' }
-        })
-        datoMs += Date.now() - t0
-        // A site down is retried on the next runs (up to 3); a PageSpeed or code error never
-        // blocks the day: after 3 in a row this run sends the v2 first email and measures later.
-        if (dato && 'error' in dato) {
-          if (dato.error === 'site' && (lead.datoTries || 0) < 2) {
+      if (!lead.datoAt) {
+        /** @type {Awaited<ReturnType<typeof measureDato>>} */
+        let dato = { error: 'budget' }
+        if (canMeasure({ errors: datoErrors, spentMs: datoMs })) {
+          const t0 = Date.now()
+          dato = await measureDato(lead.domain, pageKey).catch((err) => {
+            console.error(`dato ${lead.domain}: ${err.message}`)
+            return { error: 'exception' }
+          })
+          datoMs += Date.now() - t0
+          if (dato && 'error' in dato) {
             lead.datoTries = (lead.datoTries || 0) + 1
+            if (dato.error !== 'site') datoErrors++ // 3 in a row: PageSpeed is down, no more measures in this run
+          } else datoErrors = 0
+        }
+        if (dato && 'error' in dato) {
+          // Not measured: the lead keeps its arm and waits for the next runs, v2 only at the very end.
+          if (!lastFirstsRun) {
+            if (arm) Object.assign(lead.sequence, { arm, mailbox: m.key })
+            stats.deferred++
             continue
           }
-          if (dato.error !== 'site') {
-            datoErrors++ // no datoAt: measured again on a later run
-            continue
-          }
-        } else datoErrors = 0
-        const ok = dato && 'frase' in dato ? dato : null
-        Object.assign(lead, { dato: ok?.frase || null, datoRule: ok?.rule || 'none', datoAt: new Date().toISOString() })
+        } else {
+          const ok = dato && 'frase' in dato ? dato : null
+          Object.assign(lead, { dato: ok?.frase || null, datoRule: ok?.rule || 'none', datoAt: new Date().toISOString() })
+        }
       }
       if (lead.dato) v3 = renderV3First(lead, lead.dato)
     }
@@ -364,6 +377,7 @@ if (approved.it || approved.us) {
   }
   stats.skipped = Math.max(0, due.length - stats.recent - sent)
   if (stats.v3) note += ` · prime v3 ${stats.v3}`
+  if (stats.deferred) note += ` · prime rinviate (sito da misurare) ${stats.deferred}`
   if (stats.itcat || stats.control) note += ` · test it-cat ${stats.itcat}, controllo ${stats.control}`
   if (stats.shopify) note += ` · passati a Shopify ${stats.shopify}`
   if (MAILBOXES.length > 1) note += ` · per casella ${MAILBOXES.map((m) => `${m.email.split('@')[0]}@ ${m.sent}`).join(', ')}`
