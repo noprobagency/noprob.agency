@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { excludeDomains, firstNameOf, fromCrm, stopStore } from './leads.mjs'
-import { STEPS, addWorkingDays, dueStep, followUpCap, interleaveLines, orderFirsts, render } from './sequence.mjs'
+import { STEPS, V2_LAST_DAY, addWorkingDays, dueStep, followUpCap, interleaveLines, orderFirsts, render, stepsOf } from './sequence.mjs'
 import { renderUs, usHours, usReady, usVersionOn } from './sequence-us.mjs'
 import { ITCAT_VERSION, nextArm, renderItCat } from './sequence-itcat.mjs'
 
@@ -353,5 +353,31 @@ describe('control leads waiting for their measure (2/12)', () => {
     expect(nextArm([{ segment: 'target', sequence: { arm: 'it-cat', mailbox: 'hello', sent: [{}] } }, parked], 'hello')).toBe('it-cat')
     const out = { ...parked, segment: 'review', sequence: { ...parked.sequence, stoppedAt: '2026-12-03' } }
     expect(nextArm([{ segment: 'target', sequence: { arm: 'it-cat', mailbox: 'hello', sent: [{}] } }, out], 'hello')).toBe('control')
+  })
+})
+
+describe('v2 threads at the end of the queue (D-110)', () => {
+  const thread = (version: string, dates: string[]) => ({ segment: 'target', lang: 'it', brand: 'Acme', firstName: 'Sara', sequence: { sent: dates.map((date, i) => ({ step: `e${i + 1}`, date })), stoppedAt: null, version } })
+  it('opened from 3/12: the steps up to 24/12 go out, the later ones never do', () => {
+    // e1 on 4/12: e2 10/12, e3 16/12, e4 23/12, e5 4/1
+    expect(stepsOf(thread('v2', ['2026-12-04'])).map((s) => s.key)).toEqual(['e1', 'e2', 'e3', 'e4'])
+    expect(dueStep(thread('v2', ['2026-12-04']), '2026-12-10')?.key).toBe('e2')
+    const four = thread('v2', ['2026-12-04', '2026-12-10', '2026-12-16', '2026-12-23'])
+    for (const day of ['2026-12-28', '2027-01-04', '2027-01-29']) expect(dueStep(four, day)).toBeNull()
+    // e4 due on 23/12 but late: not after 24/12.
+    const late = thread('v2', ['2026-12-04', '2026-12-10', '2026-12-16'])
+    expect(dueStep(late, V2_LAST_DAY)?.key).toBe('e4')
+    expect(dueStep(late, '2026-12-28')).toBeNull()
+  })
+  it('opened before 3/12: goes to the end, the last ones on 28/12', () => {
+    const open = thread('v2', ['2026-11-30', '2026-12-03', '2026-12-10', '2026-12-17'])
+    expect(dueStep(open, '2026-12-24')).toBeNull()
+    expect(dueStep(open, '2026-12-28')?.key).toBe('e5')
+  })
+  it('touches no other version, nor a lead not written to yet', () => {
+    expect(stepsOf(thread('it-cat', ['2026-12-21']))).toHaveLength(3)
+    expect(dueStep(thread('it-cat', ['2026-12-21']), '2026-12-28')?.key).toBe('e2')
+    expect(dueStep(thread('v3', ['2026-12-21']), '2026-12-28')?.key).toBe('e2')
+    expect(stepsOf({ sequence: { sent: [] } })).toEqual(STEPS)
   })
 })
