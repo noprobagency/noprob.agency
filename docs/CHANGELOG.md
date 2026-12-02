@@ -4,6 +4,10 @@ Newest first. Rules live in [AGENT.md](../AGENT.md), the current architecture in
 [ARCHITECTURE.md](ARCHITECTURE.md). Every entry here is history: do not update
 old entries, add a new one on top.
 
+### Changelog v1.240.0 (2 Dec 2026)
+
+- Cold outreach, D-109: a construction or remodeling company is out by its homepage title too (construction, costruzioni, impresa edile, remodeling); found in the second pass, where a builder's merch shop showed a priced product and a cart.
+
 ### Changelog v1.239.0 (2 Dec 2026)
 
 - Cold outreach, D-109 second pass: a store whose theme draws the cart in script passes the B2C check only with clear evidence, plain fetch: a product page (linked from the home or from the product sitemap, robots.txt first) whose JSON-LD offers a price, and an add to cart in that page or a working cart page (empty cart, subtotal, proceed to checkout; not a soft 404). The verdict runs again on that page, so B2B, title, services and email-domain rules still apply.
