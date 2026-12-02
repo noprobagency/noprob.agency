@@ -25,6 +25,14 @@ describe('isOptOut', () => {
     expect(isOptOut('Non scrivetemi più')).toBe(true)
   })
 
+  it('reads a refusal the mail client split over two lines', () => {
+    expect(isOptOut('Buongiorno,\r\n\r\nLa ringrazio per l\'interesse dimostrato, ma Le comunico che non siamo\r\ninteressati alla Sua proposta.\r\n\r\nCordiali saluti')).toBe(true)
+    expect(isOptOut('Thanks for writing but we are not\ninterested at this time')).toBe(true)
+    expect(isOptOut('La prego di cancellare, anzi cancelli la mia\r\nmail')).toBe(true)
+    // A legal disclaimer under a real question is not a refusal.
+    expect(isOptOut('Buongiorno, quanto costa?\n\nSe ricevuto per errore La preghiamo di eliminare il messaggio.\nI dati sono nel nostro archivio.')).toBe(false)
+  })
+
   it('leaves real conversations alone', () => {
     expect(isOptOut('Sure, how much is the sprint?')).toBe(false)
     expect(isOptOut('Ciao, si ci stiamo pensando. Quanto tempo serve?')).toBe(false)
