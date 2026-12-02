@@ -54,3 +54,16 @@ describe('shopLink', () => {
     expect(shopLink('<a href="/chi-siamo">Chi siamo</a>', 'store.it')).toBeNull()
   })
 })
+
+describe('b2cVerdict title (D-109, US review)', () => {
+  const store = `${shop}${policy}`
+  it('drops a manufacturer or a custom shop by its homepage title', () => {
+    expect(b2cVerdict(`<title>Dye Sublimation Apparel Manufacturer | Ram Group</title>${store}`)).toBe('B2B: titolo "manufacturer"')
+    expect(b2cVerdict(`<title>Custom Embroidery, Screen Printing and More</title>${store}`)).toMatch(/^B2B: titolo/)
+    expect(b2cVerdict(`<title>Home | Anchor Uniform</title>${store}`)).toMatch(/^B2B: titolo/)
+  })
+  it('keeps a store whose title only names what it sells', () => {
+    expect(b2cVerdict(`<title>Top Brands of BBQ Equipment and Supplies</title>${store}`)).toBeNull()
+    expect(b2cVerdict(`<title>Apparel to Gifts Embroidery – Personalized Apparel and Gifts</title>${store}`)).toBeNull()
+  })
+})

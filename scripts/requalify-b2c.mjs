@@ -55,5 +55,8 @@ for (const l of todo(db)) {
   Object.assign(l, { segment: 'review', reason: `non-B2C: ${c.reason}` })
   Object.assign(l.sequence, { stoppedAt: today, stopReason: 'non-B2C' })
 }
+if (args.includes('--detail')) {
+  for (const [d, c] of checks) if (!c.b2c) console.error(`${d}\t${c.reason}`)
+}
 if (!dry) writeFileSync(FILE, JSON.stringify({ ...db, updatedAt: new Date().toISOString() }, null, 2))
 console.log(`${dry ? '[dry] ' : ''}${JSON.stringify(out)} · motivi ${JSON.stringify(reasons)}`)
