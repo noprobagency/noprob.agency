@@ -61,6 +61,7 @@ describe('b2cVerdict title (D-109, US review)', () => {
     expect(b2cVerdict(`<title>Dye Sublimation Apparel Manufacturer | Ram Group</title>${store}`)).toBe('B2B: titolo "manufacturer"')
     expect(b2cVerdict(`<title>Custom Embroidery, Screen Printing and More</title>${store}`)).toMatch(/^B2B: titolo/)
     expect(b2cVerdict(`<title>Home | Anchor Uniform</title>${store}`)).toMatch(/^B2B: titolo/)
+    expect(b2cVerdict(`<title>Home - RD Construction</title>${store}`)).toBe('B2B: titolo "construction"')
   })
   it('keeps a store whose title only names what it sells', () => {
     expect(b2cVerdict(`<title>Top Brands of BBQ Equipment and Supplies</title>${store}`)).toBeNull()
