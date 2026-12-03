@@ -100,8 +100,34 @@ Usato nel case study (scelta di Antonio, versione corta e positiva del 13 ott 20
 il salto GA4 riflette anche la misurazione del nuovo sito. In pagina da Search Console solo la posizione
 media migliorata del 16% (9,4 → 7,9, il dato dettagliato non si pubblica); impressioni 2,7 volte il 2025 negli stessi 44 giorni.
 
-Sito pubblico (13 ott 2026): Next.js, 831 URL in sitemap con hreflang IT/EN, llms.txt, listino
-riservato con login, schede tecniche PDF.
+Sito pubblico (3 dic 2026): Next.js, 829 URL in sitemap con hreflang IT/EN, llms.txt, listini in area
+riservata con login. **Le schede tecniche PDF non si citano più**: tolte dalle pagine il 17 ott 2026 su richiesta
+del cliente.
+
+### Versione 2 del caso studio (3 dicembre 2026, ordine di Antonio)
+
+Google Search Console via API, lette il 3 dicembre 2026, giornaliero in `data/use-cases/ddglobal-gsc-daily.json`
+(fino al 1 dicembre). In pagina solo percentuali.
+
+| Dato | Valore | Periodo |
+| --- | --- | --- |
+| Clic al giorno contro la media gennaio-luglio 2026 | set **+2%**, ott **+18%**, nov **+23%**, 95 giorni **+13%** | 95 giorni = 29 ago → 1 dic 2026 |
+| Clic, 95 giorni contro gli stessi giorni del 2025 | **+63%** (comprende la crescita già in corso prima del lancio, scritto in pagina) | |
+| Posizione media | 95 giorni contro gen-lug 2026 **migliorata dell'8%** (9,25 → 8,52), contro gli stessi giorni del 2025 **del 23%** (11,01 → 8,52) | |
+| Tasso di clic (CTR) | **+21%** contro gen-lug 2026 (1,93% → 2,33%) | |
+| Impressioni | 2,81x sugli stessi giorni del 2025, ma -6% su gen-lug 2026: non si citano | |
+
+Lavori, dal repo del cliente e dalla scheda della sessione che lo segue (3 dic 2026): 702 redirect 301, circa 230
+prodotti per lingua (230 IT, 229 EN), 82 campioni di neoprene, ricerca tollerante con registro anonimo delle ricerche
+a vuoto, manichino interattivo dei ricambi, area riservata con listini e utenti gestiti dal cliente e data di ultimo
+accesso, form con copia di sicurezza, risposta automatica IT/EN, avvisi e controllo giornaliero, antispam senza CAPTCHA
+(provato sullo storico: nessun cliente vero escluso), richieste su Asana lavorate con agenti AI. Disponibilità di
+magazzino: pronta, **in test**, non ancora un risultato. Le sessioni GA4 dopo il 13 nov 2026 non sono confrontabili
+(consenso preventivo).
+
+**Non pubblicare:** nome, marchio, dominio, piattaforma e data del progetto B2C (il marchio non è ancora tutelato; si
+può dire solo che sta per essere lanciato un progetto B2C), prodotti in bozza, prezzi, persone del cliente senza consenso,
+come funziona l'antispam, incidenti passati, promesse tipo "zero spam" o velocità di caricamento (mai misurata).
 
 ## Mercato Shopify (sezione "Perché adesso" della landing Shopify Launch Sprint)
 
