@@ -1,16 +1,15 @@
 import Image from 'next/image'
 import Link from 'next/link'
 
-import TrustpilotBadge from '@/components/ui/TrustpilotBadge'
 import { siteAssets } from '@/lib/site'
 import type { Locale } from '@/lib/i18n'
 import { getBlocchiCopy } from '@/lib/i18n/blocchi'
 import { ROUTE_PATHS } from '@/lib/i18n/routes'
 
 /**
- * Founder block: photo, name, short bio, Trustpilot badge with link.
+ * Founder block: photo, name, short bio.
  * - `sprint`: "Chi segue il tuo Sprint", before the FAQ of the Shopify Launch
- *   Sprint landing (a standalone landing: no link out except Trustpilot).
+ *   Sprint landing (a standalone landing).
  * - `about`: "Chi c'è dietro noprob agency", on the About page, with a CTA to the Sprint.
  * Copy in `lib/i18n/blocchi.ts` (`founder`).
  */
@@ -48,7 +47,6 @@ export default function FounderBlock({
             <p className="font-sans text-[15px] font-medium leading-[1.7em] tracking-[-0.02em] text-noprob-text min-[810px]:text-[16px]">
               {copy.text}
             </p>
-            <TrustpilotBadge locale={locale} />
             {aboutCta ? (
               <Link
                 href={ROUTE_PATHS.zeroLossMigration[locale]}

@@ -222,7 +222,7 @@ const article: Article = {
     { type: 'h3', text: '9. References' },
     {
       type: 'paragraph',
-      text: '**References are people you can ask, not logos on a slide.** Ask for two clients with a similar platform, and ask them how the migration went. Our answer: the two case studies above, and [10 five-star reviews on Trustpilot](https://www.trustpilot.com/review/noprob.agency), with over 7 years of eCommerce projects behind the method.',
+      text: '**References are people you can ask, not logos on a slide.** Ask for two clients with a similar platform, and ask them how the migration went. Our answer: the two case studies above, with over 7 years of eCommerce projects behind the method.',
     },
     { type: 'h3', text: 'How do you vet an agency’s SEO track record?' },
     {
@@ -453,7 +453,7 @@ const article: Article = {
     { type: 'h3', text: '9. Referenze' },
     {
       type: 'paragraph',
-      text: '**Le referenze sono persone a cui puoi chiedere, non loghi su una slide.** Chiedi due clienti con una piattaforma simile alla tua, e chiedi a loro com’è andata la migrazione. La nostra risposta: i due casi studio qui sopra, e [10 recensioni a 5 stelle su Trustpilot](https://www.trustpilot.com/review/noprob.agency), con oltre 7 anni di progetti eCommerce dietro il metodo.',
+      text: '**Le referenze sono persone a cui puoi chiedere, non loghi su una slide.** Chiedi due clienti con una piattaforma simile alla tua, e chiedi a loro com’è andata la migrazione. La nostra risposta: i due casi studio qui sopra, con oltre 7 anni di progetti eCommerce dietro il metodo.',
     },
     { type: 'h3', text: 'Come si verificano i risultati SEO di un’agenzia?' },
     {

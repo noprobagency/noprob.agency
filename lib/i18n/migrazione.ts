@@ -80,7 +80,6 @@ export type MigrazioneFormCopy = {
 
 export type MigrazioneCopy = {
   hero: {
-    trustRatingLabel: string
     trustSectors: string
     titlePart1: string
     titleEm1: string
@@ -113,7 +112,6 @@ export type MigrazioneCopy = {
 
 const it: MigrazioneCopy = {
   hero: {
-    trustRatingLabel: '10 recensioni a 5 stelle su',
     trustSectors: 'Scelti da brand di Moda, Integratori e DTC eCommerce',
     titlePart1: 'Migrazione a ',
     titleEm1: 'Shopify',
@@ -440,7 +438,6 @@ const it: MigrazioneCopy = {
 
 const en: MigrazioneCopy = {
   hero: {
-    trustRatingLabel: '10 five-star reviews on',
     trustSectors: 'Chosen by Fashion, Supplements and DTC brands',
     titlePart1: 'Shopify migration: how to migrate to ',
     titleEm1: 'Shopify',

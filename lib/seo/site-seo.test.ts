@@ -6,7 +6,6 @@ import {
   AREA_SERVED,
   FOUNDER_ID,
   ORGANIZATION_ID,
-  TRUSTPILOT_URL,
   buildMetadata,
   organizationJsonLd,
 } from '@/lib/site'
@@ -24,8 +23,8 @@ describe('Organization JSON-LD', () => {
     expect(organizationJsonLd.address.addressCountry).toBe('US')
   })
 
-  it('keeps the existing sameAs profiles, Trustpilot included', () => {
-    expect(organizationJsonLd.sameAs).toContain(TRUSTPILOT_URL)
+  it('keeps the existing sameAs profiles, without Trustpilot (suspended, AL-26)', () => {
+    expect(organizationJsonLd.sameAs.some((u) => u.toLowerCase().includes('trustpilot'))).toBe(false)
     expect(organizationJsonLd.sameAs.length).toBeGreaterThanOrEqual(4)
   })
 

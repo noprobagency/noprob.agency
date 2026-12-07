@@ -6,7 +6,6 @@ import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import Link from 'next/link'
-import { siteAssets } from '@/lib/site'
 import { ZL_TIERS } from '@/content/zero-loss-migration'
 import { contactSchema, ContactFormData } from '@/lib/schemas/contact'
 
@@ -284,15 +283,6 @@ export default function ContactSection({
               <ReviewText text={r.antonio} />
 
               <div className="mt-0 w-full flex flex-col gap-[15px]">
-                <div className="h-5 w-auto">
-                  <Image
-                    src={siteAssets.trustpilotWordmark}
-                    alt="Trustpilot rating"
-                    width={100}
-                    height={20}
-                    className="h-full w-auto object-contain object-left"
-                  />
-                </div>
 
                 <div className="mt-[10px] flex items-center gap-3 text-[#181818]">
                   <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full border border-black/5">
@@ -556,15 +546,6 @@ export default function ContactSection({
           <ReviewText text={r.cristiana} />
 
           <div className="mt-0 w-full flex flex-col gap-[15px]">
-            <div className="h-5 w-auto">
-              <Image
-                src={siteAssets.trustpilotWordmark}
-                alt="Trustpilot rating"
-                width={100}
-                height={20}
-                className="h-full w-auto object-contain object-left"
-              />
-            </div>
 
             <div className="mt-0 flex items-center gap-3 text-[#181818]">
               <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full border border-black/5">
@@ -593,15 +574,6 @@ export default function ContactSection({
           <ReviewText text={r.camilla} />
 
           <div className="mt-0 w-full flex flex-col gap-[15px]">
-            <div className="h-5 w-auto">
-              <Image
-                src={siteAssets.trustpilotWordmark}
-                alt="Trustpilot rating"
-                width={100}
-                height={20}
-                className="h-full w-auto object-contain object-left"
-              />
-            </div>
 
             <div className="mt-0 flex items-center gap-3 text-[#181818]">
               <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full border border-black/5">

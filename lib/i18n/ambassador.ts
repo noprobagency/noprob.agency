@@ -796,7 +796,6 @@ const it: AmbassadorCopy = {
       { value: 'Team', label: 'di specialisti in Shopify, marketing, advertising e SEO' },
       { value: '7+ anni', label: 'di progetti eCommerce' },
       { value: 'Decine', label: 'di progetti eCommerce seguiti' },
-      { value: '10', label: 'recensioni a 5 stelle su Trustpilot' },
     ],
     antonio: {
       name: 'Antonio Manitta',
@@ -837,7 +836,7 @@ const it: AmbassadorCopy = {
     proofTitle: 'Le prove da citare: Nazzi e Cumini',
     proof:
       'Da oltre 4 anni seguiamo Cumini, boutique di moda luxury multibrand: dopo la migrazione su Shopify ha venduto online il 67,7% in più nei 12 mesi successivi. E Integratori DTC Nazzi, passata da WooCommerce a Shopify: +105% di vendite online nei primi 85 giorni. Sono i due nomi da citare, con i case study pubblici sul sito.',
-    proofFoot: 'E come Cumini ci sono decine di altri progetti eCommerce seguiti dal team. Le recensioni dei clienti sono su Trustpilot: 10 recensioni, tutte a 5 stelle.',
+    proofFoot: 'E come Cumini ci sono decine di altri progetti eCommerce seguiti dal team.',
     objectionsTitle: 'Le obiezioni più comuni (e come rispondere)',
     objections: [
       {
@@ -1081,11 +1080,6 @@ const it: AmbassadorCopy = {
         label: 'Caso studio Cumini',
         description: 'La migrazione con il gestionale collegato: +67,7% di vendite online in 12 mesi.',
         href: '/it/casi-studio/cumini-luxury-fashion-ecommerce',
-      },
-      {
-        label: 'Recensioni Trustpilot',
-        description: 'Cosa dicono i clienti che hanno lavorato con noi.',
-        href: 'https://www.trustpilot.com/review/noprob.agency',
       },
     ],
     closing: 'Hai una domanda che non trovi qui? Scrivimi: la aggiungo a questo documento.',
@@ -1600,7 +1594,6 @@ const en: AmbassadorCopy = {
       { value: 'Team', label: 'of Shopify, marketing, advertising and SEO specialists' },
       { value: '7+ years', label: 'of eCommerce projects' },
       { value: 'Dozens', label: 'of eCommerce projects delivered' },
-      { value: '10', label: 'five-star reviews on Trustpilot' },
     ],
     antonio: {
       name: 'Antonio Manitta',
@@ -1641,7 +1634,7 @@ const en: AmbassadorCopy = {
     proofTitle: 'The proof to quote: Nazzi and Cumini',
     proof:
       'For over 4 years we’ve worked with Cumini, a luxury multibrand fashion boutique: after the migration to Shopify it sold 67.7% more online in the following 12 months. And Supplement DTC Nazzi, moved from WooCommerce to Shopify: +105% online sales in the first 85 days. Those are the two names to quote, with public case studies on the site.',
-    proofFoot: 'And like Cumini there are dozens of other eCommerce projects the team has worked on. Client reviews are on Trustpilot: 10 reviews, all 5 stars.',
+    proofFoot: 'And like Cumini there are dozens of other eCommerce projects the team has worked on.',
     objectionsTitle: 'The most common objections (and how to answer)',
     objections: [
       {
@@ -1883,11 +1876,6 @@ const en: AmbassadorCopy = {
         label: 'Cumini case study',
         description: 'The migration with a connected ERP: +67.7% online sales in 12 months.',
         href: '/use-cases/cumini-luxury-fashion-ecommerce',
-      },
-      {
-        label: 'Trustpilot reviews',
-        description: 'What clients who worked with us say.',
-        href: 'https://www.trustpilot.com/review/noprob.agency',
       },
     ],
     closing: 'Got a question you can’t find here? Write to me: I’ll add it to this document.',

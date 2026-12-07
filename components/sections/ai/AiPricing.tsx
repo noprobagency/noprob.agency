@@ -1,6 +1,5 @@
 'use client'
 
-import Image from 'next/image'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 
@@ -8,7 +7,6 @@ import SectionLabel from '@/components/ui/SectionLabel'
 import Testimonials from '@/components/sections/Testimonials'
 import AiApplicationForm from '@/components/sections/ai/AiApplicationForm'
 import { ZapIcon } from '@/components/sections/ai/PowerLayer'
-import { siteAssets } from '@/lib/site'
 import { type Locale } from '@/lib/i18n'
 import { getAiCopy } from '@/lib/i18n/aiAccelerator'
 
@@ -162,20 +160,8 @@ export default function AiPricing({ locale = 'it' }: { locale?: Locale }) {
                     {d.card.cta}
                   </Link>
 
-                  {/* Trustpilot */}
+                  {/* Trust line */}
                   <div className="mt-4 flex flex-col items-center gap-[8px]">
-                    <div className="flex items-center gap-[5px]">
-                      <Image
-                        src={siteAssets.trustpilotWordmark}
-                        alt="Trustpilot"
-                        width={72}
-                        height={16}
-                        className="h-4 w-auto object-contain"
-                      />
-                      <span className="font-sans text-[12px] font-semibold tracking-[-0.03em] text-np-green-trust">
-                        {copy.hero.trustRatingLabel}
-                      </span>
-                    </div>
                     <p className="text-center font-sans text-[12px] font-medium tracking-[-0.04em] text-noprob-text">
                       {d.trustLine}
                     </p>
@@ -194,7 +180,7 @@ export default function AiPricing({ locale = 'it' }: { locale?: Locale }) {
             </div>
           </motion.div>
 
-          {/* Testimonials (same Trustpilot reviews as the migration landing) */}
+          {/* Testimonials (same reviews as the migration landing) */}
           <Testimonials locale={locale} heading={copy.testimonialsHeading} />
         </div>
       </div>

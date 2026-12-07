@@ -43,7 +43,7 @@ environment variable is no longer read (v1.5.0).
 - Reused site pieces: `Testimonials`
   (new optional `items` / `tone` / `className` props), `Accordion` (new optional
   `renderText` prop), `Footer` (new `minimal` prop), `PartnerLogos` (fixed partner row under the hero CTAs),
-  partner/client logo assets, Trustpilot wordmark, `.button-principal`,
+  partner/client logo assets, `.button-principal`,
   `.button-secondary`, `.np-eyebrow`, `.section-card`, `container-noprob`.
 - Form: `ZlApplicationForm.tsx` (4 steps, in-memory state on back, honeypot +
   time trap, per-step validation, zod schema `lib/schemas/zeroLoss.ts`, tier

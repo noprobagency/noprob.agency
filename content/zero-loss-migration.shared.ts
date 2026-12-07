@@ -85,9 +85,6 @@ export type ZlCopy = {
     ctaNote: string
     ctaSecondary: string
     logosLabel: string
-    /** "10 recensioni a 5 stelle" (+ `trustpilotLabel` "su Trustpilot"): 10 five-star reviews, see docs/dati-verificati.md */
-    trustpilotScore: string
-    trustpilotLabel: string
   }
   overview: {
     h2: string
@@ -196,8 +193,6 @@ export type ZlCopy = {
     metaDescription: string
     back: string
     /** Left column of the application card: trust line, H1, one strong paragraph */
-    /** Trust line: "10 recensioni a 5 stelle su Trustpilot" */
-    trustedBy: string
     h1Pre: string
     h1Em: string
     description: string
