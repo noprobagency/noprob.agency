@@ -29,9 +29,6 @@ export const siteConfig = {
   ],
 } as const
 
-/** Public Trustpilot profile (10 five-star reviews, see docs/dati-verificati.md). */
-export const TRUSTPILOT_URL = 'https://www.trustpilot.com/review/noprob.agency'
-
 /** One entity id per Organization and founder, referenced from every JSON-LD graph. */
 export const ORGANIZATION_ID = `${siteConfig.url}/#organization`
 export const FOUNDER_ID = `${siteConfig.url}/about#antonio-manitta`
@@ -53,7 +50,6 @@ export const FOUNDER_SAME_AS: readonly string[] = ['https://www.linkedin.com/in/
 /** External profiles of the company (`Organization.sameAs`). Add the Upwork agency page once it has a public URL. */
 export const ORGANIZATION_SAME_AS: readonly string[] = [
   'https://www.linkedin.com/company/noprobagency',
-  TRUSTPILOT_URL,
   'https://clutch.co/profile/noprob-agency',
   'https://contra.com/noprob_agency_llc',
   'https://www.goodfirms.co/company/noprob-agency',

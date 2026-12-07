@@ -278,7 +278,7 @@ export default function AmbassadorPlaybook({ locale = 'it' }: { locale?: Locale 
         <div className={CARD_DARK}>
           <h3 className="text-np-h3 text-white">{d.commission.simulationTitle}</h3>
           <p className={cn(BODY_DARK, 'mt-1')}>{d.commission.simulationNote}</p>
-          <dl className="mt-5 grid grid-cols-2 gap-3 min-[810px]:grid-cols-4">
+          <dl className="mt-5 grid grid-cols-1 gap-3 min-[810px]:grid-cols-3">
             {d.commission.simulation.map((row) => (
               <div key={row.count} className="rounded-[12px] border border-np-border-dk p-4">
                 <dt className="font-sans text-[13px] font-medium text-[#a9a9a9]">{row.label}</dt>
@@ -707,7 +707,7 @@ export default function AmbassadorPlaybook({ locale = 'it' }: { locale?: Locale 
               <p className={BODY}>{d.pitch.partnerText}</p>
             </div>
           </div>
-          <dl className="grid grid-cols-2 gap-3 min-[810px]:grid-cols-4">
+          <dl className="grid grid-cols-1 gap-3 min-[810px]:grid-cols-3">
             {d.pitch.authorityStats.map((s) => (
               <div key={s.label} className="flex flex-col gap-1 rounded-[12px] bg-noprob-card-soft p-4">
                 <dt className="order-2 font-sans text-[13px] font-medium leading-[1.4em] text-noprob-grey">

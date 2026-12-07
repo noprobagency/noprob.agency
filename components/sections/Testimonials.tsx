@@ -3,7 +3,6 @@
 import Image from 'next/image'
 import { motion, Variants } from 'framer-motion'
 
-import { siteAssets } from '@/lib/site'
 import { getDictionary, type Locale } from '@/lib/i18n'
 
 const cardVariants: Variants = {
@@ -70,15 +69,6 @@ export default function Testimonials({
             <div className="flex-1" />
 
             <div className="mt-[10px]">
-              <div className="h-5 w-auto">
-                <Image
-                  src={siteAssets.trustpilotWordmark}
-                  alt="Trustpilot rating"
-                  width={100}
-                  height={20}
-                  className="h-full w-auto object-contain object-left"
-                />
-              </div>
 
               <div className="mt-[10px] flex items-center gap-3">
                 <div className="relative h-12 w-12 overflow-hidden rounded-full border border-black/5">

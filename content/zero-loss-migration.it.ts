@@ -30,8 +30,6 @@ export const zeroLossIt: ZlCopy = {
     ctaNote: 'Prezzo fisso da €5.800 · Rispondiamo in 48 ore',
     ctaSecondary: 'Guarda i risultati',
     logosLabel: 'Scelti da brand di Moda, Integratori e DTC eCommerce',
-    trustpilotScore: '10 recensioni a 5 stelle',
-    trustpilotLabel: 'su Trustpilot',
   },
   overview: {
     h2: 'Cos’è lo Shopify Launch Sprint',
@@ -529,7 +527,6 @@ export const zeroLossIt: ZlCopy = {
     metaTitle: 'Candidati allo Shopify Launch Sprint | noprob agency',
     metaDescription: 'Quattro passi, due minuti. Ti rispondiamo entro 48 ore con lo scaglione, il prezzo e la prima data di kickoff disponibile.',
     back: 'Torna alla pagina dello sprint',
-    trustedBy: '10 recensioni a 5 stelle su Trustpilot',
     h1Pre: 'Il tuo store su Shopify in',
     h1Em: '14 giorni.',
     description:

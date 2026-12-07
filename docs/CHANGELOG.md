@@ -4,6 +4,10 @@ Newest first. Rules live in [AGENT.md](../AGENT.md), the current architecture in
 [ARCHITECTURE.md](ARCHITECTURE.md). Every entry here is history: do not update
 old entries, add a new one on top.
 
+### Changelog v1.248.0 (7 Dec 2026)
+
+- Trustpilot removed from the site, Italian and English (AL-26): no stars, review count, TrustScore, badge or profile link in heroes, pricing, testimonials, founder block, Sprint landing, AI Accelerator, ambassador page, the agency-choice article and `llms.txt`; Trustpilot dropped from the organization `sameAs` JSON-LD (test updated). Since 3 Dec Trustpilot shows a guidelines notice on the profile; it stays off until Antonio reads the reason. The neutral line "Chosen by Fashion, Supplements and DTC brands" stays, without stars. `docs/dati-verificati.md` marks the figure as suspended.
+
 ### Changelog v1.247.0 (7 Dec 2026)
 
 - Cold outreach (AL-25): Ada's Gojiberry opt-out sweep is off. The Mac job `agency.noprob.cold-optout` is unloaded (plist renamed `.disabled`) and the CRM workflow "Ada opt-out" is disabled on GitHub; nothing deleted. Gojiberry closed on 25/11 and answered 401 since; the workflow had failed every run since 9/11. Refusals come from the direct engine; a manual no goes in the CRM's `state/suppressed.txt`.

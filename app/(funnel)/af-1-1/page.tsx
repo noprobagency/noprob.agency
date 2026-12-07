@@ -4,7 +4,7 @@ import Link from 'next/link'
 
 import ApplicationFunnel from '@/components/funnel/ApplicationFunnel'
 import PartnerLogos from '@/components/ui/PartnerLogos'
-import { siteAssets, TRUSTPILOT_URL } from '@/lib/site'
+import { siteAssets } from '@/lib/site'
 import { ROUTE_PATHS } from '@/lib/i18n/routes'
 
 export const metadata: Metadata = {
@@ -16,18 +16,6 @@ export const metadata: Metadata = {
 
 const PRIVACY_URL = ROUTE_PATHS.privacyPolicy.it
 const COOKIE_URL = ROUTE_PATHS.cookiePolicy.it
-
-function Stars({ size = 12 }: { size?: number }) {
-  return (
-    <span className="flex items-center gap-[1px]" aria-hidden="true">
-      {Array.from({ length: 5 }).map((_, i) => (
-        <svg key={i} width={size} height={size} viewBox="0 0 24 24" fill="rgb(31,122,83)">
-          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-        </svg>
-      ))}
-    </span>
-  )
-}
 
 export default function Af11Page() {
   return (
@@ -95,17 +83,6 @@ export default function Af11Page() {
                 />
               ))}
             </div>
-            <a
-              href={TRUSTPILOT_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-[6px] rounded-pill border border-np-border-pill bg-white px-3 py-[5px] no-underline hover:opacity-80"
-            >
-              <Stars />
-              <span className="font-sans text-[12px] font-semibold tracking-[-0.03em] text-np-dark">
-                10 recensioni a 5 stelle su Trustpilot
-              </span>
-            </a>
           </div>
 
           <h1 className="mt-6 font-display text-[34px] font-semibold leading-[1.1em] tracking-[-0.06em] text-black min-[810px]:text-[3.6rem]">
@@ -157,12 +134,6 @@ export default function Af11Page() {
           <p className="font-sans text-[14px] font-medium tracking-[-0.02em] text-np-grey">
             (Garanzia 30 giorni: se non sei convinto, ti rimborsiamo. Nessuna domanda.)
           </p>
-          <div className="flex items-center gap-2">
-            <Stars size={14} />
-            <span className="font-sans text-[13px] font-semibold tracking-[-0.03em] text-np-green-trust">
-              10 recensioni a 5 stelle su Trustpilot
-            </span>
-          </div>
           <a href="#candidatura" data-tracking="af11_bottom_cta" className="button-principal mt-2">
             Candidati ora
           </a>

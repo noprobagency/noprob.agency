@@ -41,7 +41,6 @@ export type BlocchiCopy = {
     services: BlockLink[]
     guides: BlockLink[]
   }
-  trustpilot: { label: string; linkLabel: string }
   founder: {
     sprint: { heading: string; text: string; role: string }
     about: { heading: string; text: string; role: string; cta: string; links: { label: string; routeKey: 'sviluppoShopify' | 'useCases' }[] }
@@ -117,10 +116,6 @@ const it: BlocchiCopy = {
       { label: 'Checklist SEO della migrazione', article: 'shopify-migration-seo-checklist' },
       { label: 'GEO per Shopify', article: 'geo-for-shopify' },
     ],
-  },
-  trustpilot: {
-    label: '10 recensioni a 5 stelle su Trustpilot',
-    linkLabel: 'Leggi le recensioni su Trustpilot',
   },
   founder: {
     name: 'Antonio Manitta',
@@ -231,10 +226,6 @@ const en: BlocchiCopy = {
       { label: 'Migration SEO checklist', article: 'shopify-migration-seo-checklist' },
       { label: 'GEO for Shopify', article: 'geo-for-shopify' },
     ],
-  },
-  trustpilot: {
-    label: '10 five-star reviews on Trustpilot',
-    linkLabel: 'Read the reviews on Trustpilot',
   },
   founder: {
     name: 'Antonio Manitta',

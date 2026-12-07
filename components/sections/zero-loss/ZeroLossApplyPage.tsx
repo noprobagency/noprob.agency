@@ -3,7 +3,6 @@ import Image from 'next/image'
 import Footer from '@/components/layout/Footer'
 import type { Locale } from '@/lib/i18n'
 import { getZeroLossCopy } from '@/content/zero-loss-migration'
-import { TRUSTPILOT_URL } from '@/lib/site'
 
 import ZlTracking from './ZlTracking'
 import ZlNav from './ZlNav'
@@ -18,14 +17,6 @@ const AVATARS = [
 ]
 
 const CARD = 'rounded-[16px] border-[6px] border-[#f8f8f8] bg-white'
-
-function Star({ className }: { className: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="#F9C24A" aria-hidden>
-      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-    </svg>
-  )
-}
 
 /**
  * Application page of the Shopify Launch Sprint (/it/zero-loss-migration/candidatura,
@@ -56,21 +47,6 @@ export default function ZeroLossApplyPage({ locale }: { locale: Locale }) {
                         <Image src={src} alt="" fill sizes="40px" className="object-cover" />
                       </div>
                     ))}
-                  </div>
-                  <div className="flex flex-col gap-0.5">
-                    <div className="flex gap-0.5">
-                      {[0, 1, 2, 3, 4].map((s) => (
-                        <Star key={s} className="h-3 w-3 lg:h-4 lg:w-4" />
-                      ))}
-                    </div>
-                    <a
-                      href={TRUSTPILOT_URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-sans text-[11px] font-semibold tracking-[-0.03em] text-np-dark no-underline hover:underline lg:text-[13px]"
-                    >
-                      {a.trustedBy}
-                    </a>
                   </div>
                 </div>
                 <h1 className="font-sans text-[2.2rem] font-semibold leading-[1.05em] tracking-[-0.06em] text-black [text-wrap:balance] min-[810px]:text-[2.6rem] min-[1400px]:text-[3.2rem]">

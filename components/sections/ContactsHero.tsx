@@ -29,31 +29,10 @@ export default function ContactsHero({ locale = 'en' }: { locale?: Locale }) {
       className="relative flex w-full justify-center overflow-hidden bg-noprob-bg px-6 pt-[100px] pb-0 min-[810px]:pt-24 min-[810px]:pb-0"
     >
       <div className="relative z-10 mx-auto flex w-full max-w-[800px] flex-col items-center text-center">
-        {/* Trustpilot Badge */}
+        {/* Trust line */}
         <div className="mb-6 flex flex-col items-center gap-1">
-          <a
-            href={hero.trustpilotHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-tracking="contacts_trustpilot"
-            className="flex items-center gap-[5px] text-[rgb(31,122,83)] hover:underline"
-          >
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="rgb(31,122,83)"
-              aria-hidden="true"
-              className="h-[14px] w-[14px] shrink-0"
-            >
-              <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-            </svg>
-            <span className="font-sans text-[13px] font-semibold tracking-[-0.03em]">
-              {hero.trustpilotRating}
-            </span>
-          </a>
           <p className="font-sans text-[12px] font-medium leading-[1.4em] tracking-[-0.04em] text-noprob-dark">
-            {hero.trustpilotLabel}
+            {hero.trustLabel}
           </p>
         </div>
 

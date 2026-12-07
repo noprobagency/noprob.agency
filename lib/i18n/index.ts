@@ -26,11 +26,7 @@ export type Dictionary = {
     langSwitcher: { label: string; display: string }
   }
   hero: {
-    trustpilotLabel: string
-    /** Verifiable Trustpilot claim shown next to the star (e.g. "10 five-star reviews on Trustpilot"). */
-    trustpilotRating: string
-    /** Public Trustpilot profile the rating links to. */
-    trustpilotHref: string
+    trustLabel: string
     line1: string
     line2: string
     line3pre: string
@@ -107,7 +103,7 @@ export type Dictionary = {
       }
     }[]
     from: string
-    trustpilotLabel: string
+    trustLabel: string
   }
   ecommerceRebuild: {
     hero: {
@@ -267,9 +263,7 @@ const en: Dictionary = {
     langSwitcher: { label: 'Switch to Italian', display: 'EN' },
   },
   hero: {
-    trustpilotLabel: 'Chosen by Fashion, Supplements and DTC brands',
-    trustpilotRating: '10 five-star reviews on Trustpilot',
-    trustpilotHref: 'https://www.trustpilot.com/review/noprob.agency',
+    trustLabel: 'Chosen by Fashion, Supplements and DTC brands',
     line1: 'Your brand is premium.',
     line2: 'Your Shopify',
     line3pre: 'experts should be ',
@@ -419,7 +413,7 @@ const en: Dictionary = {
       },
     ],
     from: 'From',
-    trustpilotLabel: 'Chosen by Fashion, Supplements and DTC brands',
+    trustLabel: 'Chosen by Fashion, Supplements and DTC brands',
   },
   ecommerceRebuild: {
     hero: {
@@ -694,7 +688,7 @@ const en: Dictionary = {
       trustLabel: 'Chosen by Fashion, Supplements and DTC brands',
       h1pre: 'Shopify experts who make eCommerce ',
       h1em: 'simple',
-      body1: 'noprob agency, founded in 2022, is a team of Shopify experts: specialists in Shopify, marketing, advertising and SEO, with 7+ years of eCommerce projects behind us. We are enrolled in the Shopify Partner Program and have 10 five-star reviews on Trustpilot.',
+      body1: 'noprob agency, founded in 2022, is a team of Shopify experts: specialists in Shopify, marketing, advertising and SEO, with 7+ years of eCommerce projects behind us. We are enrolled in the Shopify Partner Program.',
       body2: 'Antonio Manitta leads the team: a Computer Science graduate and developer by training, with 7 years as an eCommerce manager leading a team. We work with AI agents built on Claude Code every day, and we join your project at 360\u00b0.',
     },
     principles: {
@@ -756,9 +750,7 @@ const it: Dictionary = {
     langSwitcher: { label: 'Passa alla versione inglese', display: 'IT' },
   },
   hero: {
-    trustpilotLabel: 'Scelti da brand di Moda, Integratori e DTC eCommerce',
-    trustpilotRating: '10 recensioni a 5 stelle su Trustpilot',
-    trustpilotHref: 'https://www.trustpilot.com/review/noprob.agency',
+    trustLabel: 'Scelti da brand di Moda, Integratori e DTC eCommerce',
     line1: 'Il tuo brand è premium.',
     line2: 'Anche i tuoi esperti',
     line3pre: 'Shopify devono ',
@@ -907,7 +899,7 @@ const it: Dictionary = {
       },
     ],
     from: 'A partire da',
-    trustpilotLabel: 'Scelti da brand di Moda, Integratori e DTC eCommerce',
+    trustLabel: 'Scelti da brand di Moda, Integratori e DTC eCommerce',
   },
   ecommerceRebuild: {
     hero: {
@@ -1182,7 +1174,7 @@ const it: Dictionary = {
       trustLabel: 'Scelti da brand di Moda, Integratori e DTC eCommerce',
       h1pre: "Esperti Shopify che rendono l\u2019eCommerce ",
       h1em: 'semplice',
-      body1: 'noprob agency, fondata nel 2022, \u00e8 un team di esperti Shopify: specialisti in Shopify, marketing, advertising e SEO, con oltre 7 anni di progetti eCommerce alle spalle. Siamo iscritti al Shopify Partner Program e abbiamo 10 recensioni a 5 stelle su Trustpilot.',
+      body1: 'noprob agency, fondata nel 2022, \u00e8 un team di esperti Shopify: specialisti in Shopify, marketing, advertising e SEO, con oltre 7 anni di progetti eCommerce alle spalle. Siamo iscritti al Shopify Partner Program.',
       body2: 'Il team lo guida Antonio Manitta: laureato in Informatica e sviluppatore di formazione, con 7 anni da eCommerce manager alla guida di un team. Lavoriamo ogni giorno con agenti AI costruiti su Claude Code ed entriamo nel tuo progetto a 360\u00b0.',
     },
     principles: {

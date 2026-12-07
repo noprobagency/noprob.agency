@@ -30,8 +30,6 @@ export const zeroLossEn: ZlCopy = {
     ctaNote: 'Fixed price from €5,800 · We reply within 48 hours',
     ctaSecondary: 'See the results',
     logosLabel: 'Chosen by Fashion, Supplements and DTC brands',
-    trustpilotScore: '10 five-star reviews',
-    trustpilotLabel: 'on Trustpilot',
   },
   overview: {
     h2: 'What is the Shopify Launch Sprint',
@@ -529,7 +527,6 @@ export const zeroLossEn: ZlCopy = {
     metaTitle: 'Apply for the Shopify Launch Sprint | noprob agency',
     metaDescription: 'Four steps, two minutes. We reply within 48 hours with your tier, the price and the first available kickoff date.',
     back: 'Back to the sprint page',
-    trustedBy: '10 five-star reviews on Trustpilot',
     h1Pre: 'Your store on Shopify in',
     h1Em: '14 days.',
     description:

@@ -1,13 +1,11 @@
 'use client'
 
-import Image from 'next/image'
 import Link from 'next/link'
 import { motion, Variants } from 'framer-motion'
 
 import SectionLabel from '@/components/ui/SectionLabel'
 import Testimonials from '@/components/sections/Testimonials'
 import PricingSprintCard from '@/components/sections/PricingSprintCard'
-import { siteAssets } from '@/lib/site'
 import { getDictionary, type Locale } from '@/lib/i18n'
 
 function CheckIcon() {
@@ -147,27 +145,8 @@ export default function Pricing({
                     </div>
 
                     <div className="flex flex-col items-center gap-[10px]">
-                      <a
-                        href={t.hero.trustpilotHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        data-tracking="pricing_trustpilot"
-                        className="flex items-center gap-[5px] no-underline hover:underline"
-                      >
-                        <div className="relative h-4 w-12">
-                          <Image
-                            src={siteAssets.trustpilotWordmark}
-                            alt=""
-                            fill
-                            className="object-contain object-left"
-                          />
-                        </div>
-                        <span className="font-sans text-[12px] font-medium tracking-[-0.04em] text-[rgb(31,122,83)]">
-                          {t.hero.trustpilotRating}
-                        </span>
-                      </a>
                       <p className="max-w-[200px] text-center font-sans text-[12px] font-medium leading-[1.3em] tracking-[-0.04em] text-[#121212]">
-                        {t.pricing.trustpilotLabel}
+                        {t.pricing.trustLabel}
                       </p>
                     </div>
                   </div>

@@ -149,11 +149,10 @@ WooCommerce/piattaforme custom.
 
 | Dato | Valore | Fonte |
 | --- | --- | --- |
-| Trustpilot | 10 recensioni, tutte a 5 stelle; TrustScore 4,4 | trustpilot.com/review/noprob.agency, 13 ott 2026 |
+| Trustpilot | **Sospeso, non si pubblica** (dal 7 dic 2026, AL-26). Dato storico: 10 recensioni a 5 stelle, TrustScore 4,4 | trustpilot.com/review/noprob.agency, 13 ott 2026 |
 | Fondazione | 2022 | dati societari |
 
-In pagina si scrive "10 recensioni a 5 stelle su Trustpilot", con link al profilo (Antonio, 28 ott 2026); non "5/5" da solo, che si confonde col TrustScore. Prima c'era "4,9", che non
-corrispondeva a nessun dato Trustpilot.
+Dal 7 dicembre 2026 (decisione di Claudio, AL-26) nessuna valutazione, stella, conteggio, TrustScore, badge o link Trustpilot sul sito, IT ed EN, né nel JSON-LD (sameAs) né in llms.txt: dal 3 dicembre Trustpilot mostra sul profilo un avviso di violazione delle linee guida ("content displayed in a misleading way"). Si riapre solo dopo che Antonio ha letto il motivo in business.trustpilot.com. Regola precedente (28 ott 2026): "10 recensioni a 5 stelle su Trustpilot" con link al profilo, mai "5/5" da solo.
 
 ## Dichiarazioni di Antonio, non verificabili dai dati
 
