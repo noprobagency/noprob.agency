@@ -19,7 +19,7 @@ Unica fonte dei testi che Marco usa su ogni piattaforma (README, regola 2). Camb
 | Fondatore, residenza | cittadino italiano residente a Lisbona, Portogallo, lavora da remoto per l'LLC USA. Nei profili personali la località è Lisbona; mai indirizzi, sede o uffici in Italia (rischio esterovestizione) |
 | Lingue | inglese, italiano |
 | Mercati | Italia e internazionale |
-| Recensioni | Trustpilot https://www.trustpilot.com/review/noprob.agency |
+| Recensioni | Nessun link a Trustpilot e nessun numero di recensioni o stelle, in nessun profilo nuovo (AL-26, 7 dicembre 2026) |
 
 ## Categorie
 

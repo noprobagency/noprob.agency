@@ -24,7 +24,7 @@ Ricerca del 26 ottobre 2026 (attributo `rel` letto su profili pubblici reali di 
 | Directory e recensioni di agenzie | fiducia, visibilità | Clutch (con The Manifest in automatico), GoodFirms, DesignRush |
 | Marketplace | offerta visibile, contatti in entrata | Upwork (profilo agenzia), Malt Italia, Contra, Fiverr Pro, Twine |
 | Directory Shopify ed eCommerce | buyer ad alta intenzione | Storetasker, Klaviyo Partner Directory, ecommerceguide.com, partner LitExtension |
-| Profili aziendali | coerenza NAP, entità | LinkedIn (già attivo), Crunchbase, Trustpilot (già attivo) |
+| Profili aziendali | coerenza NAP, entità | LinkedIn (già attivo), Crunchbase |
 | Community | buyer che chiedono della migrazione | Shopify Community, IT ed EN, risposte utili senza autopromozione |
 | PR e contenuti (i link dofollow) | autorità del dominio | Qwoted, Featured.com, guest post sul blog Shopify Italia, podcast eCommerce |
 
