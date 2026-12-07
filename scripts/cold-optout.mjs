@@ -3,6 +3,10 @@
 // who asked not to be contacted. Logic in lib/cold/sweep.mjs. Silent when nobody
 // opted out; otherwise one line in docs/cold/daily-log.md.
 // Usage: node scripts/cold-optout.mjs [--dry]
+// Off since 7/12/2026 (AL-25): Gojiberry closed on 25/11 and answers 401. The launchd job
+// is unloaded (plist renamed .disabled) and the CRM workflow "Ada opt-out" is disabled, not
+// deleted. Refusals now come from the direct engine; add a manual no to the CRM's
+// state/suppressed.txt, which the engine and Damiano read.
 
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { optoutSweep } from '../lib/cold/sweep.mjs'

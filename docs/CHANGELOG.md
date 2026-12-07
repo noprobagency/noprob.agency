@@ -4,6 +4,10 @@ Newest first. Rules live in [AGENT.md](../AGENT.md), the current architecture in
 [ARCHITECTURE.md](ARCHITECTURE.md). Every entry here is history: do not update
 old entries, add a new one on top.
 
+### Changelog v1.247.0 (7 Dec 2026)
+
+- Cold outreach (AL-25): Ada's Gojiberry opt-out sweep is off. The Mac job `agency.noprob.cold-optout` is unloaded (plist renamed `.disabled`) and the CRM workflow "Ada opt-out" is disabled on GitHub; nothing deleted. Gojiberry closed on 25/11 and answered 401 since; the workflow had failed every run since 9/11. Refusals come from the direct engine; a manual no goes in the CRM's `state/suppressed.txt`.
+
 ### Changelog v1.246.0 (3 Dec 2026)
 
 - DDglobal case study, version 2 (IT and EN): B2B process from catalog to request, 301 redirects, search, client-managed reserved area, forms and antispam, Asana workflow with AI agents, stock availability in test, B2C teaser with no name. New Search Console numbers to 1 December and a new chart; the GA4 chart keeps only its own figure. Removed the PDF data sheets, no longer on the client's site since 17 October.
