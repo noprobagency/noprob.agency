@@ -4,6 +4,11 @@ Newest first. Rules live in [AGENT.md](../AGENT.md), the current architecture in
 [ARCHITECTURE.md](ARCHITECTURE.md). Every entry here is history: do not update
 old entries, add a new one on top.
 
+### Changelog v1.250.0 (8 Dec 2026)
+
+- Cold outreach (Claudio, D-5): a Gmail 5xx on a read is tried 2 more times with a growing pause instead of stopping the run (7/12: a 503 on one thread stopped the 15:20 run before the sends). A thread still unreadable is skipped and its lead gets nothing in that run.
+- A send is never repeated by itself: on a 5xx or a dropped connection `sendOnce` tries 2 more times with a growing pause, and before each new try and after the last one it looks in the Sent folder for that email (address and subject). Found: it counts as sent, never a second copy. Not found: the lead stays in the queue for the next run and the run goes on. The Message-ID of a first email is read after the send is saved. No change to limits, hours, texts or opt-outs.
+
 ### Changelog v1.248.0 (7 Dec 2026)
 
 - Trustpilot removed from the site, Italian and English (AL-26): no stars, review count, TrustScore, badge or profile link in heroes, pricing, testimonials, founder block, Sprint landing, AI Accelerator, ambassador page, the agency-choice article and `llms.txt`; Trustpilot dropped from the organization `sameAs` JSON-LD (test updated). Since 3 Dec Trustpilot shows a guidelines notice on the profile; it stays off until Antonio reads the reason. The neutral line "Chosen by Fashion, Supplements and DTC brands" stays, without stars. `docs/dati-verificati.md` marks the figure as suspended.
