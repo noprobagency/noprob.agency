@@ -25,7 +25,7 @@
 
 import { execFileSync, spawn } from 'node:child_process'
 import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
-import { SENDER, accessToken, buildRaw, gmail, lastReplyText, messageId, threadOutcome } from '../lib/cold-email/gmail.mjs'
+import { SENDER, SendDeferred, accessToken, buildRaw, gmail, lastReplyText, messageId, sendOnce, threadOutcome } from '../lib/cold-email/gmail.mjs'
 import { isBareNo } from '../lib/cold/optout.mjs'
 import { fetchPlatform } from '../lib/cold/fetch-platform.mjs'
 import { cleanCompany } from '../lib/cold-email/approve.mjs'
@@ -76,7 +76,7 @@ const db = JSON.parse(readFileSync(LEADS, 'utf8'))
 const save = () => {
   if (!dry) writeFileSync(LEADS, JSON.stringify({ ...db, updatedAt: new Date().toISOString() }, null, 2))
 }
-const stats = { shopify: 0, v3: 0, itcat: 0, control: 0, deferred: 0, replies: 0, optouts: 0, bounces: 0, inbound: 0, excluded: { reply: 0, optout: 0 }, sent: { e1: 0, e2: 0, e3: 0, e4: 0, e5: 0 }, skipped: 0, recent: 0 }
+const stats = { shopify: 0, v3: 0, itcat: 0, control: 0, deferred: 0, replies: 0, optouts: 0, bounces: 0, inbound: 0, excluded: { reply: 0, optout: 0 }, sendDeferred: 0, recovered: 0, sent: { e1: 0, e2: 0, e3: 0, e4: 0, e5: 0 }, skipped: 0, recent: 0 }
 
 // Mailboxes: antonio@ always, plus config.mailboxes (e.g. hello@ with its own Keychain token).
 // Every lead keeps the mailbox of its first email (sequence.mailbox, antonio@ when unset):
@@ -99,6 +99,8 @@ for (const m of MAILBOXES) {
 const boxOf = (lead) => MAILBOXES.find((m) => m.key === (lead.sequence.mailbox || 'antonio'))
 
 // 1. Replies and bounces on running threads
+/** Leads whose thread could not be read in this run: they get nothing until it is read. */
+const unread = new Set()
 for (const lead of db.leads) {
   const seq = lead.sequence
   const box = boxOf(lead)
@@ -106,13 +108,21 @@ for (const lead of db.leads) {
   // Running sequences, warm leads and the stores excluded as non-B2C after our first email
   // (D-109): nothing more goes out to the last ones, but a no or a reply is still recorded.
   if (!isWatched(lead)) continue
-  let outcome = threadOutcome(await box.api.thread(seq.threadId))
-  if (outcome === 'reply' || outcome === 'optout') {
-    const full = await box.api.threadFull(seq.threadId)
-    outcome = threadOutcome(full)
-    // After the v3 e4 ("Sapete da quale pagina...?") a bare "no" answers the question: Antonio reads it.
-    const lastSent = seq.sent.at(-1)
-    if (outcome === 'optout' && lastSent?.step === 'e4' && lastSent.copy === V3_VERSION && isBareNo(lastReplyText(full))) outcome = 'reply'
+  let outcome = null
+  try {
+    outcome = threadOutcome(await box.api.thread(seq.threadId))
+    if (outcome === 'reply' || outcome === 'optout') {
+      const full = await box.api.threadFull(seq.threadId)
+      outcome = threadOutcome(full)
+      // After the v3 e4 ("Sapete da quale pagina...?") a bare "no" answers the question: Antonio reads it.
+      const lastSent = seq.sent.at(-1)
+      if (outcome === 'optout' && lastSent?.step === 'e4' && lastSent.copy === V3_VERSION && isBareNo(lastReplyText(full))) outcome = 'reply'
+    }
+  } catch (err) {
+    // Thread not readable even after the retries: nothing goes to this lead in this run, it may have answered.
+    console.error(`thread ${seq.threadId}: ${err.message.split('\n')[0]}`)
+    unread.add(lead)
+    continue
   }
   const done = applyOutcome(db.leads, lead, outcome, today)
   if (!done) continue
@@ -283,6 +293,7 @@ if (approved.it || approved.us) {
       continue
     }
     if (step.key === 'e1' && (firsts >= capLeft || storesToday.has(lead.domain))) continue
+    if (unread.has(lead)) continue
     // A control store still to measure, with no measuring left in this run: skipped before any check.
     if (step.key === 'e1' && lead.sequence.arm === 'control' && !lead.datoAt && !lastFirstsRun && config.approvedV3 === V3_VERSION && !canMeasure({ errors: datoErrors, spentMs: datoMs })) {
       stats.deferred++
@@ -291,7 +302,13 @@ if (approved.it || approved.us) {
     // Never a first email to a store Antonio wrote to by hand in the last 60 days, from any mailbox.
     if (step.key === 'e1') {
       let recent = false
-      for (const x of MAILBOXES) if (x.api && (await x.api.search(`in:sent to:(${lead.email} OR ${lead.domain}) newer_than:60d`)).messages?.length) recent = true
+      try {
+        for (const x of MAILBOXES) if (x.api && (await x.api.search(`in:sent to:(${lead.email} OR ${lead.domain}) newer_than:60d`)).messages?.length) recent = true
+      } catch (err) {
+        console.error(`${lead.domain}: check of hand-written emails failed, first email on a later run: ${err.message.split('\n')[0]}`)
+        stats.sendDeferred++
+        continue
+      }
       if (recent) {
         Object.assign(lead, { segment: 'review', reason: 'contacted by hand in the last 60 days' })
         stats.recent++
@@ -365,10 +382,19 @@ if (approved.it || approved.us) {
       continue
     }
     const seq = lead.sequence
-    const res = await m.api.send(buildRaw({ to: lead.email, subject, body, inReplyTo: seq.messageId, from: m.email }), seq.threadId)
+    /** @type {{ id: string, threadId: string, recovered?: boolean }} */
+    let res
+    try {
+      res = await sendOnce(m.api, { raw: buildRaw({ to: lead.email, subject, body, inReplyTo: seq.messageId, from: m.email }), threadId: seq.threadId, to: lead.email, subject })
+    } catch (err) {
+      if (!(err instanceof SendDeferred)) throw err
+      console.error(`${lead.domain} ${step.key}: ${err.message}`)
+      stats.sendDeferred++
+      continue // nothing recorded: the email goes out on a later run, once
+    }
+    if (res.recovered) stats.recovered++
     if (step.key === 'e1') {
       seq.threadId = res.threadId
-      seq.messageId = messageId(await m.api.thread(res.threadId))
       seq.version = lineOf(lead) === 'us' ? usVersionOn(today) : itcat ? ITCAT_VERSION : v3 ? V3_VERSION : SEQUENCE_VERSION
       if (v3) stats.v3++
       seq.mailbox = m.key
@@ -387,6 +413,15 @@ if (approved.it || approved.us) {
     m.sent++
     sent++
     save()
+    // The Message-ID threads the follow-ups; read after the send is saved, so a failed read never loses it.
+    if (step.key === 'e1' && !seq.messageId) {
+      try {
+        seq.messageId = messageId(await m.api.thread(res.threadId))
+        save()
+      } catch (err) {
+        console.error(`${lead.domain}: Message-ID not read, follow-ups stay in the thread anyway: ${err.message.split('\n')[0]}`)
+      }
+    }
     if (left()) {
       const [min, max] = config.gapSeconds
       const minutes = until ? minutesUntil(until) : 0
@@ -396,6 +431,9 @@ if (approved.it || approved.us) {
   }
   stats.skipped = Math.max(0, due.length - stats.recent - sent)
   if (stats.v3) note += ` · prime v3 ${stats.v3}`
+  if (unread.size) note += ` · thread non letti (nessun invio a loro) ${unread.size}`
+  if (stats.sendDeferred) note += ` · invii rimandati (errore Gmail) ${stats.sendDeferred}`
+  if (stats.recovered) note += ` · invii trovati già partiti dopo un errore ${stats.recovered}`
   if (stats.deferred) note += ` · prime rinviate (sito da misurare) ${stats.deferred}`
   if (stats.itcat || stats.control) note += ` · test it-cat ${stats.itcat}, controllo ${stats.control}`
   if (stats.shopify) note += ` · passati a Shopify ${stats.shopify}`
