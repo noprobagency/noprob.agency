@@ -34,6 +34,7 @@ import { pool } from '../lib/cold/fetch-platform.mjs'
 import { gojiberryDomains, gojiberryOn, gojiberryQueuedToday, gojiberryRemaining, loadGojiberryDomains, saveGojiberryDomains } from '../lib/cold-email/gojiberry.mjs'
 import { domainOf, excludeDomains } from '../lib/cold-email/leads.mjs'
 import { readInbound } from '../lib/cold-email/inbound.mjs'
+import { stillQueued } from '../lib/cold-email/review.mjs'
 import { applyOutcome, isWatched } from '../lib/cold-email/replies.mjs'
 import { appendSuppressed, applySuppressed, readSuppressed, refusals } from '../lib/cold-email/suppression.mjs'
 import { publishTaken, takenBody } from '../lib/cold-email/taken.mjs'
@@ -441,6 +442,8 @@ if (approved.it || approved.us) {
   save()
 }
 
+// D-110: the review starts when nothing is left to send. Said in the log line of every run from then on.
+if (!stillQueued(db.leads).length) note += ' · coda finita: nessuna email ancora da mandare'
 // 4. Log and CRM
 const total = Object.values(stats.sent).reduce((a, b) => a + b, 0)
 const line = `- ${new Date().toISOString().slice(0, 16).replace('T', ' ')}${dry ? ' (dry)' : ''} · inviate ${total} (${Object.entries(stats.sent).filter(([, n]) => n).map(([k, n]) => `${k} ${n}`).join(', ') || 'nessuna'}) · rinviate ${stats.skipped} · saltate (scritte a mano) ${stats.recent} · risposte ${stats.replies} · opt-out ${stats.optouts} · bounce ${stats.bounces}${note}\n`
