@@ -247,12 +247,13 @@ if (!usApproved && db.leads.some((l) => lineOf(l) === 'us' && l.segment === 'tar
 if (approved.it || approved.us) {
   const priority = (l) => (l.sequence.sent.length ? 0 : l.php ? 1 : ['woocommerce', 'magento', 'prestashop', 'shopware', 'wordpress'].includes(l.platform) ? 2 : 3)
   const due = db.leads
-    .map((lead) => ({ lead, step: dueStep(lead, today) }))
+    .map((lead) => ({ lead, step: dueStep(lead, today, { approvedEnd: config.approvedEnd || null }) }))
     .filter((d) => d.step && approved[lineOf(d.lead)])
     // The v2 e3 names two clients, against the rule (revision of 15/11): it waits until the
     // rewritten v3 follow-ups are on (approvedV3), which have no names.
     .filter((d) => !(d.step.key === 'e3' && lineOf(d.lead) === 'it' && ![V3_VERSION, ITCAT_VERSION].includes(d.lead.sequence.version) && !(config.approvedV3 === V3_VERSION && d.lead.lang === 'it')))
-    .sort((a, b) => priority(a.lead) - priority(b.lead) || (a.step.key === 'e1' ? 0 : dueDate(a.lead, a.step).localeCompare(dueDate(b.lead, b.step))))
+    // Follow-ups oldest first; with a queue end date (approvedEnd) the ones with the nearest last day first.
+    .sort((a, b) => priority(a.lead) - priority(b.lead) || (a.step.key === 'e1' ? 0 : (a.step.by || dueDate(a.lead, a.step)).localeCompare(b.step.by || dueDate(b.lead, b.step)) || dueDate(a.lead, a.step).localeCompare(dueDate(b.lead, b.step))))
   // Follow-ups first; then first emails of Italy and USA in turns, so both lines start every day.
   // In New York hours US first emails go first (D-102), and so do US follow-ups: they can
   // go out only in those runs, while Italian ones have the morning runs too. Before (25/11)

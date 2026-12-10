@@ -22,10 +22,14 @@ if (!repo) {
 const { leads } = JSON.parse(readFileSync('cold-email/data/leads.json', 'utf8'))
 const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Lisbon' })
 
+// With a queue end date (D-110, approvedEnd) no follow-up is shown after it: the run brings them forward.
+const approvedEnd = (existsSync('cold-email/data/config.json') && JSON.parse(readFileSync('cold-email/data/config.json', 'utf8')).approvedEnd) || null
 const nextDate = (l) => {
   const next = stepsOf(l)[l.sequence.sent.length]
   if (l.segment !== 'target' || l.sequence.stoppedAt || l.sequence.oneShot || !next) return null
-  return l.sequence.sent.length ? addWorkingDays(l.sequence.sent[0].date, next.day, lineOf(l)) : null
+  if (!l.sequence.sent.length) return null
+  const day = addWorkingDays(l.sequence.sent[0].date, next.day, lineOf(l))
+  return approvedEnd && day > approvedEnd ? approvedEnd : day
 }
 
 const direct = leads.map((l) => ({
