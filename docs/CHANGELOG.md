@@ -4,6 +4,10 @@ Newest first. Rules live in [AGENT.md](../AGENT.md), the current architecture in
 [ARCHITECTURE.md](ARCHITECTURE.md). Every entry here is history: do not update
 old entries, add a new one on top.
 
+### Changelog v1.252.0 (10 Dec 2026)
+
+- Cold outreach, D-110 (Antonio, 10/12): with `approvedEnd` in config.json the whole queue ends by that day. The steps left of every thread must fit by then, one working day apart at least: a step whose own day is too late comes forward, 2 working days after the previous email or sooner if the rest would not fit, never on the day of the previous one. Follow-ups go out with the nearest last day first. Same caps, holidays, texts and stops. Simulated on the live queue with `approvedEnd: 2026-12-21`: the last email goes out on 21/12, 34 steps brought forward, no mailbox over 50 a day. The CRM shows no follow-up after the end date.
+
 ### Changelog v1.251.0 (10 Dec 2026)
 
 - Cold outreach, D-110 review: `scripts/cold-email-review.mjs` writes the numbers of the direct channel by line and copy (it-cat, v3, v2, control apart; us1, us2): leads written, first emails, follow-ups, human replies, positive replies, calls booked, no, bounces, from the live queue and a hand classification of the replies kept in the CRM. Aggregates only.

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { excludeDomains, firstNameOf, fromCrm, stopStore } from './leads.mjs'
-import { STEPS, addWorkingDays, dueStep, followUpCap, interleaveLines, orderFirsts, render } from './sequence.mjs'
+import { STEPS, addWorkingDays, subtractWorkingDays, dueStep, followUpCap, interleaveLines, orderFirsts, render } from './sequence.mjs'
 import { renderUs, usHours, usReady, usVersionOn } from './sequence-us.mjs'
 import { ITCAT_VERSION, nextArm, renderItCat } from './sequence-itcat.mjs'
 
@@ -353,5 +353,43 @@ describe('control leads waiting for their measure (2/12)', () => {
     expect(nextArm([{ segment: 'target', sequence: { arm: 'it-cat', mailbox: 'hello', sent: [{}] } }, parked], 'hello')).toBe('it-cat')
     const out = { ...parked, segment: 'review', sequence: { ...parked.sequence, stoppedAt: '2026-12-03' } }
     expect(nextArm([{ segment: 'target', sequence: { arm: 'it-cat', mailbox: 'hello', sent: [{}] } }, out], 'hello')).toBe('control')
+  })
+})
+
+describe('queue end date (D-110, approvedEnd)', () => {
+  const end = { approvedEnd: '2026-12-21' }
+  const v2 = (dates: string[], over: Record<string, unknown> = {}) => ({ segment: 'target', lang: 'it', sequence: { version: 'v2', stoppedAt: null, sent: dates.map((date, i) => ({ step: `e${i + 1}`, date })), ...over } })
+  /** Sends a thread to the end, one run a day, and returns the days its emails went out. */
+  const run = (lead: ReturnType<typeof v2>) => {
+    for (let d = new Date('2026-12-11T12:00:00Z'); d <= new Date('2027-01-31T12:00:00Z'); d.setUTCDate(d.getUTCDate() + 1)) {
+      const day = d.toISOString().slice(0, 10)
+      const s = dueStep(lead, day, end)
+      if (s) lead.sequence.sent.push({ step: s.key, date: day })
+    }
+    return lead.sequence.sent.map((s) => s.date)
+  }
+  it('brings forward a follow-up that falls after the end', () => {
+    // e1 on 4/12: e4 would be on 22/12 (day 12) and e5 on 5/1 (day 18)
+    const three = v2(['2026-12-04', '2026-12-10', '2026-12-16'])
+    expect(dueStep(three, '2026-12-17', end)).toBeNull() // only 1 working day after e3, and e5 still fits after the 18th
+    expect(dueStep(three, '2026-12-18', end)).toMatchObject({ key: 'e4', early: true, due: '2026-12-18', by: '2026-12-18' })
+    expect(dueStep(v2(['2026-12-10']), '2026-12-15', end)).toMatchObject({ key: 'e2', by: '2026-12-16' }) // 3 more steps after it
+    expect(dueStep(three, '2026-12-18')).toBeNull() // without the end date nothing changes
+  })
+  it('fits every step by the end date, one working day apart at least', () => {
+    for (const first of ['2026-12-03', '2026-12-07', '2026-12-09', '2026-12-10']) {
+      const days = run(v2([first]))
+      expect(days).toHaveLength(5)
+      expect(days.at(-1)! <= '2026-12-21').toBe(true)
+      expect(new Set(days).size).toBe(5) // never two on one day
+    }
+  })
+  it('leaves steps that already fit, holidays and stopped threads as they are', () => {
+    expect(dueStep(v2(['2026-11-30', '2026-12-03', '2026-12-09', '2026-12-16']), '2026-12-17', end)).toBeNull() // e5 on 28/12 would not fit: due 18/12, 2 days after e4
+    expect(subtractWorkingDays('2026-12-21', 2)).toBe('2026-12-17')
+    expect(subtractWorkingDays('2026-12-09', 1)).toBe('2026-12-07') // 8/12 is a holiday in Italy
+    expect(dueStep(v2(['2026-12-10']), '2026-12-15', end)).not.toHaveProperty('early') // e2 on its own day
+    expect(dueStep(v2(['2026-12-04', '2026-12-10', '2026-12-16'], { stoppedAt: '2026-12-17' }), '2026-12-18', end)).toBeNull()
+    expect(dueStep(v2(['2026-12-04', '2026-12-10', '2026-12-16']), '2026-12-19', end)).toBeNull() // Saturday
   })
 })
