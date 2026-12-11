@@ -36,7 +36,7 @@ import { gojiberryOn, loadGojiberryDomains } from '../lib/cold-email/gojiberry.m
 import { optoutSweep } from '../lib/cold/sweep.mjs'
 import { cleanCompany, review, storeVerdict } from '../lib/cold-email/approve.mjs'
 import { storeCheck } from '../lib/cold/store-check.mjs'
-import { DAMIANO, FEED, directTake, helloPayload, helloTake, pickQueue, readyItaly } from '../lib/cold-email/damiano.mjs'
+import { DAMIANO, FEED, directTake, gateImport, helloPayload, helloTake, pickQueue, readyItaly } from '../lib/cold-email/damiano.mjs'
 import { danteLead } from '../lib/cold-email/dante.mjs'
 import { domainOf, fromDamiano, fromGojiberry } from '../lib/cold-email/leads.mjs'
 import { readSuppressed } from '../lib/cold-email/suppression.mjs'
@@ -111,7 +111,7 @@ const dailyRunning = (() => {
 // Damiano's job runs in the cloud, so on the Mac the queue is state/damiano of the CRM
 // checkout (pulled first, usati.json pushed back); the local copy is the fallback.
 const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Lisbon' })
-const feed = { hello: 0, direct: 0 }
+const feed = { hello: 0, direct: 0, excluded: 0 }
 const crmPath = process.env.COLD_CRM_PATH || (existsSync(DIRECT.config) && JSON.parse(readFileSync(DIRECT.config, 'utf8')).crmPath) || 'cold-email/data/crm'
 const crmDamiano = `${crmPath}/state/damiano`
 if (!cloud && existsSync(`${crmDamiano}/coda.json`)) {
@@ -160,7 +160,12 @@ if (!cloud && existsSync(damiano.queue)) {
   // Italy only: the queue holds Italian stores, and US leads must not keep the count up (D-5).
   const ready = readyItaly(db.leads)
   if (ready < FEED.directDay && !dailyRunning) {
-    const take = directTake(rows, ready, helloImport ? FEED.helloReserve : 0)
+    // Same filters as the live queue (D-109): non-B2C stores and off-site company emails leave
+    // Damiano's queue, recorded in usati.json with the reason.
+    const gate = await gateImport(directTake(rows, ready, helloImport ? FEED.helloReserve : 0))
+    for (const { row, reason } of gate.out) used[domainOf(row.domain)] = { channel: 'escluso', reason, date: today }
+    feed.excluded = gate.out.length
+    const take = gate.pass
     const live = await pool(take.map((r) => `https://${domainOf(r.domain)}`), 12, (u) => fetchPlatform(u))
     for (const r of take) {
       const lead = fromDamiano(r, live.get(`https://${domainOf(r.domain)}`))
@@ -174,7 +179,7 @@ if (!cloud && existsSync(damiano.queue)) {
   }
   if (!dry) {
     writeFileSync(damiano.used, JSON.stringify(used, null, 2))
-    if (damiano.used !== DAMIANO.used && (feed.hello || feed.direct)) {
+    if (damiano.used !== DAMIANO.used && (feed.hello || feed.direct || feed.excluded)) {
       try {
         const git = (...a) => execFileSync('git', ['-C', crmPath, ...a], { stdio: 'inherit', timeout: GIT_TIMEOUT_MS })
         git('add', 'state/damiano/usati.json')
@@ -313,7 +318,7 @@ if (!dry && !cloud) {
   }
 }
 
-const line = `- ${new Date().toISOString().slice(0, 16).replace('T', ' ')}${dry ? ' (dry)' : ''} · Dante (Gojiberry email${cloud ? ', cloud' : ''}) · nuovi ${fresh.length} · approvati ${plan.approve.length} (capacità ${cap}) · al canale diretto ${plan.direct.length} (spazio ${directRoom}) · da Damiano hello@ ${feed.hello} diretto ${feed.direct} · Shopify spostati ${plan.shopify.length} · scartati ${plan.reject.length} · da guardare ${plan.hold.length}${cloud ? ` (${Object.entries(plan.hold.reduce((n, h) => ({ ...n, [h.reason]: [...(n[h.reason] || []), h] }), {})).map(([r, l]) => `${r} ${l.length}`).join(', ') || '-'}) · siti bloccati, li guarda il Mac ${skipped}` : ''} · opt-out ${sweep.excluded}\n`
+const line = `- ${new Date().toISOString().slice(0, 16).replace('T', ' ')}${dry ? ' (dry)' : ''} · Dante (Gojiberry email${cloud ? ', cloud' : ''}) · nuovi ${fresh.length} · approvati ${plan.approve.length} (capacità ${cap}) · al canale diretto ${plan.direct.length} (spazio ${directRoom}) · da Damiano hello@ ${feed.hello} diretto ${feed.direct} (esclusi dal filtro B2C ${feed.excluded}) · Shopify spostati ${plan.shopify.length} · scartati ${plan.reject.length} · da guardare ${plan.hold.length}${cloud ? ` (${Object.entries(plan.hold.reduce((n, h) => ({ ...n, [h.reason]: [...(n[h.reason] || []), h] }), {})).map(([r, l]) => `${r} ${l.length}`).join(', ') || '-'}) · siti bloccati, li guarda il Mac ${skipped}` : ''} · opt-out ${sweep.excluded}\n`
 if (!dry) {
   mkdirSync(dirname(LOG), { recursive: true })
   appendFileSync(LOG, line)

@@ -4,6 +4,10 @@ Newest first. Rules live in [AGENT.md](../AGENT.md), the current architecture in
 [ARCHITECTURE.md](ARCHITECTURE.md). Every entry here is history: do not update
 old entries, add a new one on top.
 
+### Changelog v1.253.0 (11 Dec 2026)
+
+- Cold outreach, D-109 on import (Damiano, 11/12): Damiano's rows reach the direct channel only with the filters the live queue has. The store must sell to consumers (b2cCheck), and a company email must sit on the store's own domain. A row that fails leaves Damiano's queue, recorded in usati.json with the reason; a site that does not answer stays in the queue for another day. This applies to the daily review (cold-email-gjb) and to cold-email-import-damiano. The log line counts the excluded rows. The brand-to-site name check is left out because Damiano's brands are often legal names or acronyms: on the 13 rows of 10/12 it would have dropped 8, live stores included. On those 13 rows the new gate keeps out all 5 leads Damiano stopped as non-B2C.
+
 ### Changelog v1.252.0 (10 Dec 2026)
 
 - Cold outreach, D-110 (Antonio, 10/12): with `approvedEnd` in config.json the whole queue ends by that day. The steps left of every thread must fit by then, one working day apart at least: a step whose own day is too late comes forward, 2 working days after the previous email or sooner if the rest would not fit, never on the day of the previous one. Follow-ups go out with the nearest last day first. Same caps, holidays, texts and stops. Simulated on the live queue with `approvedEnd: 2026-12-21`: the last email goes out on 21/12, 34 steps brought forward, no mailbox over 50 a day. The CRM shows no follow-up after the end date.

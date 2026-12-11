@@ -20,7 +20,7 @@ import { fetchPlatform, pool } from '../lib/cold/fetch-platform.mjs'
 import { LISTS, api, listContacts } from '../lib/cold/gojiberry.mjs'
 import { normaliseUrl } from '../lib/cold/detect-platform.mjs'
 import { domainOf, fromDamiano } from '../lib/cold-email/leads.mjs'
-import { helloPayload } from '../lib/cold-email/damiano.mjs'
+import { gateImport, helloPayload } from '../lib/cold-email/damiano.mjs'
 import { readSuppressed } from '../lib/cold-email/suppression.mjs'
 
 // The live queue is the CRM's state/leads.json: on the Mac runner cold-email/data is a
@@ -67,7 +67,7 @@ for (const id of OTHER_LISTS) {
   }
 }
 const stats = { batch: rows.length, taken: 0, optout: 0 }
-const fresh = rows.filter((r) => {
+let fresh = rows.filter((r) => {
   const email = (r.email || '').toLowerCase()
   const domain = domainOf(r.domain)
   if (suppressed.has(email) || suppressed.has(`@${domain}`) || suppressed.has(`@${email.split('@')[1]}`)) return ++stats.optout && false
@@ -76,6 +76,10 @@ const fresh = rows.filter((r) => {
 })
 
 if (channel === 'direct') {
+  // Same filters as the live queue (D-109): rows that fail are left out and counted.
+  const gate = await gateImport(fresh)
+  stats.excluded = gate.out.length
+  fresh = gate.pass
   const checks = await pool([...new Set(fresh.map((r) => `https://${domainOf(r.domain)}`))], 12, (u) => fetchPlatform(u))
   const leads = fresh.map((r) => fromDamiano(r, checks.get(`https://${domainOf(r.domain)}`)))
   for (const l of leads) stats[l.segment] = (stats[l.segment] || 0) + 1
